@@ -20,7 +20,16 @@
 - `xcodebuild build` (generic iOS): succeeded.
 - `xcodebuild test` (iPhone simulator): 29/29 passed.
 
-**Human tests pending:** P1–P5 in `docs/TEST_PLAN.md`. The first human test is cross-device relocalization in one corridor (P3/P4) plus OCR (P1).
+**Human device tests (2026-12-05, iPhone 17 Pro, iOS ?, build 8df949f; reported by Neil)**
+| Test | Result | Notes |
+|---|---|---|
+| P1 sign OCR (printed S101) | PASS | Confirmed checkpoint. Real-sign accuracy not yet measured. |
+| P2 arrow anchoring | PASS | Arrows held position. Floor vs. floating not recorded. |
+| P3 same-phone relocalization | FAIL → fix pending retest | Status said "marker NOT seen". Cause: race in the probe (map saved before the marker was registered; result decided before the restored anchor arrived). Fixed; needs a retest. |
+| P4 cross-device relocalization | NOT RUN | Needs a second phone. |
+| P5 interruption | PASS | Arrows hidden and status showed calibration stale. |
+
+Not measured yet: OCR time, relocalization time.
 
 **Next task (after approval):** Phase 1–2. Repository abstraction (bundled/cached), manual localization flow, 2D floor-plan view with the route drawn on it, and the navigation state machine with tests.
 

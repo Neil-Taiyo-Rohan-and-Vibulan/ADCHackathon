@@ -35,6 +35,8 @@ final class ProbeSession: NSObject, ObservableObject, ARSessionDelegate {
     private var arrows: [ModelEntity] = []
     private var relocalizeStart: Date?
     private var markerSeen = false
+    /// When tracking first became normal after loading a map (marker may arrive slightly later).
+    private var trackingNormalAt: TimeInterval?
     private var lastTrackingState: ARCamera.TrackingState?
     private let ocrQueue = DispatchQueue(label: "terpfinder.ocr", qos: .userInitiated)
 
@@ -56,7 +58,7 @@ final class ProbeSession: NSObject, ObservableObject, ARSessionDelegate {
         config.planeDetection = [.horizontal]
         config.initialWorldMap = initialWorldMap
         sessionId = UUID()
-        tracker.reset(); markerSeen = false
+        tracker.reset(); markerSeen = false; trackingNormalAt = nil
         relocalizeStart = initialWorldMap == nil ? nil : Date()
         removeArrows()
         view.session.run(config, options: [.resetTracking, .removeExistingAnchors])
@@ -74,8 +76,9 @@ final class ProbeSession: NSObject, ObservableObject, ARSessionDelegate {
         let trackingState = frame.camera.trackingState
         let mapping = frame.worldMappingStatus
         let timestamp = frame.timestamp
+        let marker = frame.anchors.first { $0.name == Self.markerAnchorName }?.transform
         MainActor.assumeIsolated {
-            self.handle(transform: transform, tracking: trackingState, mapping: mapping)
+            self.handle(transform: transform, tracking: trackingState, mapping: mapping, marker: marker)
             self.maybeRunOCR(pixelBuffer, timestamp: timestamp)
         }
     }
@@ -103,7 +106,8 @@ final class ProbeSession: NSObject, ObservableObject, ARSessionDelegate {
         MainActor.assumeIsolated { self.status = "Interruption ended — calibration is stale; restart or rescan" }
     }
 
-    private func handle(transform: simd_float4x4, tracking: ARCamera.TrackingState, mapping: ARFrame.WorldMappingStatus) {
+    private func handle(transform: simd_float4x4, tracking: ARCamera.TrackingState, mapping: ARFrame.WorldMappingStatus,
+                        marker: simd_float4x4?) {
         trackingText = describe(tracking)
         mappingText = describe(mapping)
         let p = ARProjection.horizontal(worldX: Double(transform.columns.3.x), worldZ: Double(transform.columns.3.z))
@@ -119,13 +123,24 @@ final class ProbeSession: NSObject, ObservableObject, ARSessionDelegate {
         if case .normal = tracking { arrowAnchor?.isEnabled = true }
 
         if let t0 = relocalizeStart {
+            // Success requires BOTH normal tracking and the saved marker anchor present in the
+            // current frame; normal tracking alone is not proof of correct relocalization.
             let elapsed = Date().timeIntervalSince(t0)
-            if case .normal = tracking, lastTrackingState.map(isRelocalizing) == true || markerSeen {
-                status = String(format: "Relocalized in %.1f s · marker anchor %@", elapsed, markerSeen ? "restored ✓" : "NOT seen ✗")
+            let isNormal: Bool = { if case .normal = tracking { return true }; return false }()
+            if isNormal && trackingNormalAt == nil { trackingNormalAt = elapsed }
+            if isNormal, let m = marker {
+                let d = simd_distance(SIMD3(m.columns.3.x, m.columns.3.y, m.columns.3.z),
+                                      SIMD3(transform.columns.3.x, transform.columns.3.y, transform.columns.3.z))
+                status = String(format: "Relocalized in %.1f s · marker restored ✓ (%.1f m from you)", elapsed, d)
                 relocalizeStart = nil
             } else if elapsed > Self.relocalizeTimeout {
-                status = "Relocalization timed out after \(Int(Self.relocalizeTimeout)) s — reset to fresh session (fallback: OCR)"
+                status = trackingNormalAt.map {
+                    String(format: "FAILED: tracking normal at %.1f s but marker never restored (map not matched). Reset; fallback: OCR", $0)
+                } ?? "FAILED: no relocalization within \(Int(Self.relocalizeTimeout)) s. Reset; fallback: OCR"
                 start(initialWorldMap: nil)
+            } else {
+                status = String(format: "Relocalizing… %.0f s (tracking: %@, marker: %@)", elapsed,
+                                trackingText, markerSeen ? "added" : "not yet")
             }
         }
         lastTrackingState = tracking
@@ -238,23 +253,29 @@ final class ProbeSession: NSObject, ObservableObject, ARSessionDelegate {
         // Marker anchor at current camera pose lets a later load verify it restored the right place.
         session.add(anchor: ARAnchor(name: Self.markerAnchorName, transform: frame.camera.transform))
         let url = documentsMapURL
-        session.getCurrentWorldMap { [weak self] map, error in
-            let result: Result<Int, Error> = Result {
+        status = "Saving…"
+        // Give ARKit a moment to register the new anchor before snapshotting the map.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+          session.getCurrentWorldMap { [weak self] map, error in
+            let result: Result<(Int, Bool), Error> = Result {
                 guard let map else { throw error ?? CocoaError(.fileWriteUnknown) }
+                let hasMarker = map.anchors.contains { $0.name == ProbeSession.markerAnchorName }
                 let data = try NSKeyedArchiver.archivedData(withRootObject: map, requiringSecureCoding: true)
                 try data.write(to: url, options: [.atomic, .completeFileProtection])
-                return data.count
+                return (data.count, hasMarker)
             }
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     switch result {
-                    case .success(let bytes):
+                    case .success(let (bytes, hasMarker)):
                         self?.savedMapURL = url
-                        self?.status = String(format: "Saved world map (%.1f MB). Stand at the marker spot to test reload.", Double(bytes) / 1e6)
+                        self?.status = String(format: "Saved world map (%.1f MB) · marker in map %@", Double(bytes) / 1e6,
+                                              hasMarker ? "✓" : "✗ (save again)")
                     case .failure(let e): self?.status = "Save failed: \(e.localizedDescription)"
                     }
                 }
             }
+          }
         }
     }
 
