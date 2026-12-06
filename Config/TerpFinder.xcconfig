@@ -1,0 +1,7 @@
+// Shared build settings. Do NOT put your Apple team ID here.
+// Copy Config/Signing.local.xcconfig.example -> Config/Signing.local.xcconfig (git-ignored)
+// and set DEVELOPMENT_TEAM and a unique PRODUCT_BUNDLE_IDENTIFIER for your Apple ID.
+PRODUCT_BUNDLE_IDENTIFIER = edu.umd.terpfinder.dev
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+#include? "Signing.local.xcconfig"

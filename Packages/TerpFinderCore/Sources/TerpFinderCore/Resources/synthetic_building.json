@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "is_synthetic": true,
+  "release": {
+    "id": "syn-release-1",
+    "building_id": "syn-bldg",
+    "version": 1,
+    "manifest_path": "releases/syn-bldg/1/manifest.json",
+    "checksum": null,
+    "publication_status": "published",
+    "created_at": "2026-12-05T00:00:00Z",
+    "published_at": "2026-12-05T00:00:00Z"
+  },
+  "building": {
+    "id": "syn-bldg",
+    "campus_code": "SYN",
+    "name": "Synthetic Test Hall (NOT A REAL BUILDING)"
+  },
+  "floors": [
+    {
+      "id": "syn-floor-1",
+      "building_id": "syn-bldg",
+      "floor_number": 1,
+      "display_name": "Synthetic Floor 1",
+      "floor_plan_path": "synthetic_floor_1.png",
+      "image_width_px": 1000,
+      "image_height_px": 600,
+      "meters_per_pixel": 0.05,
+      "origin_x_px": 50,
+      "origin_y_px": 500
+    }
+  ],
+  "nodes": [
+    {
+      "id": "syn-n-entrance",
+      "floor_id": "syn-floor-1",
+      "x_meters": 0,
+      "y_meters": 0,
+      "node_type": "entrance"
+    },
+    {
+      "id": "syn-n-s101",
+      "floor_id": "syn-floor-1",
+      "x_meters": 10,
+      "y_meters": 0,
+      "node_type": "doorway"
+    },
+    {
+      "id": "syn-n-x1",
+      "floor_id": "syn-floor-1",
+      "x_meters": 20,
+      "y_meters": 0,
+      "node_type": "intersection"
+    },
+    {
+      "id": "syn-n-s103",
+      "floor_id": "syn-floor-1",
+      "x_meters": 30,
+      "y_meters": 0,
+      "node_type": "doorway"
+    },
+    {
+      "id": "syn-n-east",
+      "floor_id": "syn-floor-1",
+      "x_meters": 40,
+      "y_meters": 0,
+      "node_type": "corner"
+    },
+    {
+      "id": "syn-n-s110",
+      "floor_id": "syn-floor-1",
+      "x_meters": 20,
+      "y_meters": 10,
+      "node_type": "doorway"
+    },
+    {
+      "id": "syn-n-ne",
+      "floor_id": "syn-floor-1",
+      "x_meters": 20,
+      "y_meters": 20,
+      "node_type": "corner"
+    },
+    {
+      "id": "syn-n-s120",
+      "floor_id": "syn-floor-1",
+      "x_meters": 30,
+      "y_meters": 20,
+      "node_type": "doorway"
+    }
+  ],
+  "edges": [
+    {
+      "id": "syn-e-1",
+      "from_node_id": "syn-n-entrance",
+      "to_node_id": "syn-n-s101",
+      "weight_meters": 10.0,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "syn-e-2",
+      "from_node_id": "syn-n-s101",
+      "to_node_id": "syn-n-x1",
+      "weight_meters": 10.0,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "syn-e-3",
+      "from_node_id": "syn-n-x1",
+      "to_node_id": "syn-n-s103",
+      "weight_meters": 10.0,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "syn-e-4",
+      "from_node_id": "syn-n-s103",
+      "to_node_id": "syn-n-east",
+      "weight_meters": 10.0,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "syn-e-5",
+      "from_node_id": "syn-n-x1",
+      "to_node_id": "syn-n-s110",
+      "weight_meters": 10.0,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "syn-e-6",
+      "from_node_id": "syn-n-s110",
+      "to_node_id": "syn-n-ne",
+      "weight_meters": 10.0,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "syn-e-7",
+      "from_node_id": "syn-n-ne",
+      "to_node_id": "syn-n-s120",
+      "weight_meters": 10.0,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    }
+  ],
+  "rooms": [
+    {
+      "id": "syn-r-s101",
+      "floor_id": "syn-floor-1",
+      "room_number": "S101",
+      "display_name": "Synthetic Lecture Room S101",
+      "doorway_node_id": "syn-n-s101",
+      "is_public": true
+    },
+    {
+      "id": "syn-r-s103",
+      "floor_id": "syn-floor-1",
+      "room_number": "S103",
+      "display_name": "Synthetic Lab S103",
+      "doorway_node_id": "syn-n-s103",
+      "is_public": true
+    },
+    {
+      "id": "syn-r-s110",
+      "floor_id": "syn-floor-1",
+      "room_number": "S110",
+      "display_name": "Synthetic Office S110",
+      "doorway_node_id": "syn-n-s110",
+      "is_public": true
+    },
+    {
+      "id": "syn-r-s120",
+      "floor_id": "syn-floor-1",
+      "room_number": "S120",
+      "display_name": "Synthetic Seminar S120",
+      "doorway_node_id": "syn-n-s120",
+      "is_public": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "syn-c-s101",
+      "floor_id": "syn-floor-1",
+      "room_id": "syn-r-s101",
+      "node_id": "syn-n-s101",
+      "sign_text": "S101",
+      "normalized_sign_text": "S101",
+      "scan_x_meters": 10,
+      "scan_y_meters": 0,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "syn-c-s103",
+      "floor_id": "syn-floor-1",
+      "room_id": "syn-r-s103",
+      "node_id": "syn-n-s103",
+      "sign_text": "S103",
+      "normalized_sign_text": "S103",
+      "scan_x_meters": 30,
+      "scan_y_meters": 0,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "syn-c-s110",
+      "floor_id": "syn-floor-1",
+      "room_id": "syn-r-s110",
+      "node_id": "syn-n-s110",
+      "sign_text": "S110",
+      "normalized_sign_text": "S110",
+      "scan_x_meters": 20,
+      "scan_y_meters": 10,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "syn-c-s120",
+      "floor_id": "syn-floor-1",
+      "room_id": "syn-r-s120",
+      "node_id": "syn-n-s120",
+      "sign_text": "S120",
+      "normalized_sign_text": "S120",
+      "scan_x_meters": 30,
+      "scan_y_meters": 20,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    }
+  ],
+  "localization_zones": [
+    {
+      "id": "syn-z-main",
+      "floor_id": "syn-floor-1",
+      "name": "Synthetic main corridor",
+      "boundary_polygon": [
+        {
+          "x": -2,
+          "y": -2
+        },
+        {
+          "x": 42,
+          "y": -2
+        },
+        {
+          "x": 42,
+          "y": 2
+        },
+        {
+          "x": -2,
+          "y": 2
+        }
+      ],
+      "is_active": true
+    }
+  ],
+  "spatial_maps": [],
+  "reference_images": []
+}

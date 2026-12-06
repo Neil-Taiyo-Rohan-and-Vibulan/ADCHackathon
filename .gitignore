@@ -1,0 +1,23 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+.swiftpm/
+Packages/*/.build/
+Packages/*/.swiftpm/
+# Local-only config (signing, Supabase keys)
+Config/*.local.xcconfig
+Config/Secrets.local.*
+.env
+.env.*
+!.env.example
+# Mapping captures and diagnostics never committed raw
+captures/
+*.worldmap
+diagnostics/
+# macOS
+.DS_Store
+# Claude local settings
+.claude/settings.local.json
