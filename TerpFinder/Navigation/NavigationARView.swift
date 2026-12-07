@@ -23,20 +23,10 @@ struct NavigationARView: View {
                 cameraDeniedView
             } else {
                 NavigationARContainer(session: session).ignoresSafeArea()
-                if session.phase == .navigating && session.arrowMode {
-                    arrowScreen
+                if session.phase == .navigating {
+                    navigatingOverlay
                 } else {
                     overlay
-                }
-                if let toast = session.toast {
-                    VStack {
-                        Text(toast).font(.subheadline.bold()).padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(.regularMaterial, in: Capsule())
-                        Spacer()
-                    }
-                    .padding(.top, 8)
-                    .allowsHitTesting(false)
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -66,6 +56,12 @@ struct NavigationARView: View {
             switch session.phase {
             case .scanning:
                 Text("Point the camera at a nearby room sign").font(.subheadline)
+                if !session.lastOCRText.isEmpty {
+                    Text("Camera reads: \(session.lastOCRText)").font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                }
+                if let t = session.unknownRoomToken {
+                    Text("Room \(t) isn't on the map yet — try another nearby sign").font(.footnote.bold()).foregroundStyle(.orange)
+                }
             case .confirming:
                 if session.findingWall {
                     Text("Finding the wall…").font(.subheadline)
@@ -103,33 +99,51 @@ struct NavigationARView: View {
         }
     }
 
-    private var arrowScreen: some View {
-        VStack(spacing: 16) {
-            Text(session.destinationTitle).font(.headline).multilineTextAlignment(.center)
+    private var navigatingOverlay: some View {
+        VStack(spacing: 10) {
+            findMyPanel
+            if let rc = session.checkpointPrompt, !session.trackingLimited {
+                Label("Glance at room \(rc.checkpoint.signText)'s sign on your \(rc.onLeft ? "left" : "right")",
+                      systemImage: rc.onLeft ? "arrow.turn.up.left" : "arrow.turn.up.right")
+                    .font(.subheadline.bold())
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(.regularMaterial, in: Capsule())
+            }
+            if let toast = session.toast {
+                Text(toast).font(.subheadline.bold()).padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(.regularMaterial, in: Capsule())
+                    .accessibilityElement(children: .combine)
+            }
             Spacer()
+            navButtons
+        }
+        .padding()
+    }
+
+    private var findMyPanel: some View {
+        VStack(spacing: 6) {
+            Text(session.destinationTitle).font(.headline).multilineTextAlignment(.center)
             Image(systemName: "arrow.up")
-                .font(.system(size: 200, weight: .bold))
+                .font(.system(size: 90, weight: .bold))
                 .foregroundStyle(session.trackingLimited ? Color.gray : (session.isFacingTarget ? Color.green : Color.terpRed))
                 .rotationEffect(.radians(-session.displayedBearing))
                 .accessibilityHidden(true)
             if session.trackingLimited {
                 Text("Tracking limited — move slowly").font(.title3.bold()).foregroundStyle(.orange)
             } else {
-                Text("\(session.remainingMeters) m").font(.system(size: 64, weight: .bold, design: .rounded))
-                Text(session.maneuverText).font(.title2.bold())
+                Text("\(session.remainingMeters) m").font(.system(size: 40, weight: .bold, design: .rounded))
+                Text(session.maneuverText).font(.title3.bold()).multilineTextAlignment(.center)
             }
             badge
             walkBanner.multilineTextAlignment(.center)
             if session.offRoute && !session.trackingLimited {
                 Text("You may be off route — rescan a sign").font(.subheadline.bold()).foregroundStyle(.red)
             }
-            Text("Hold your phone in front of you").font(.footnote).foregroundStyle(.secondary)
-            Spacer()
-            navButtons
+            Text("Hold your phone in front of you").font(.caption2).foregroundStyle(.secondary)
         }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground).ignoresSafeArea())
+        .frame(maxWidth: .infinity)
+        .padding(12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var navButtons: some View {
@@ -140,11 +154,6 @@ struct NavigationARView: View {
             Button("End") { dismiss() }
                 .buttonStyle(.bordered)
                 .accessibilityLabel("End navigation")
-            if session.phase == .navigating {
-                Button(session.arrowMode ? "Camera" : "Arrow") { session.arrowMode.toggle() }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel(session.arrowMode ? "Switch to camera view" : "Switch to arrow view")
-            }
         }
     }
 

@@ -34,10 +34,11 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     @Published private(set) var calibrationMethod: CalibrationMethod = .wall
     @Published private(set) var findingWall = false
     @Published private(set) var toast: String?
-    /// Arrow mode (default): opaque Find My-style arrow. Camera mode: AR view with floor arrows.
-    @Published var arrowMode = true {
-        didSet { if arrowMode { setArrowsVisible(false) } else { lastArrowAlong = nil; lastArrowCount = -1 } }
-    }
+    /// Active "glance at this sign" prompt (nil when none).
+    @Published private(set) var checkpointPrompt: RouteCheckpoint?
+    /// Latest OCR text while scanning, and a room-number-like token that matches no checkpoint.
+    @Published private(set) var lastOCRText = ""
+    @Published private(set) var unknownRoomToken: String?
     /// Radians, positive = turn left; smoothed along the shortest angle.
     @Published private(set) var displayedBearing = 0.0
     @Published private(set) var isFacingTarget = false
@@ -56,6 +57,11 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     private var route: NavigationRoute?
     private var lastSegment = 0
     private var tracker = SignObservationTracker()
+    private var turnDetector = TurnDetector()
+    /// Most recent trusted map/AR correspondence (sign or snapped turn).
+    private var anchor: (map: Vec2, ar: Vec2)?
+    private var routeCheckpoints: [RouteCheckpoint] = []
+    private var usedCheckpointIds: Set<EntityID> = []
 
     private struct WallAttempt { let checkpoint: Checkpoint; let since: Date }
     private var wallAttempt: WallAttempt?
@@ -71,6 +77,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     private var lastOCR = Date.distantPast
     private let scanOCRInterval: TimeInterval = 1.0 / 3.0
     private let navOCRInterval: TimeInterval = 1.0
+    private let promptOCRInterval: TimeInterval = 1.0 / 3.0
     private let ocrQueue = DispatchQueue(label: "terpfinder.nav.ocr", qos: .userInitiated)
 
     private var lastNavUpdate = Date.distantPast
@@ -145,7 +152,9 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         wallAttempt = nil; findingWall = false
         scanAttemptId = UUID()
         tracker.reset()
+        turnDetector.reset()
         ambiguousCheckpoints = []
+        lastOCRText = ""; unknownRoomToken = nil
         message = nil
         phase = .scanning
     }
@@ -191,8 +200,11 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     private func applyWall(_ cp: Checkpoint, hit: (signAR: Vec2, normalHeading: Double)) {
         wallAttempt = nil; findingWall = false
         do {
-            let cal = try Calibration.fromWall(cp, signARPosition: hit.signAR, wallNormalARHeading: hit.normalHeading, arSessionId: sessionId)
+            let cal = try Calibration.fromWall(cp, signARPosition: hit.signAR, wallNormalARHeading: hit.normalHeading,
+                                               arSessionId: sessionId, scale: calibration?.scale ?? 1)
+            usedCheckpointIds = []
             try startNavigation(cp, cal, method: .wall)
+            anchor = (cp.signPosition, hit.signAR)
             lastSign = (cp, hit.signAR, sessionId)
         } catch { routeFailed(error) }
     }
@@ -211,6 +223,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         }
         do {
             let cal = try Calibration.fromCheckpoint(cp, cameraARPosition: position, cameraARHeading: heading, arSessionId: sessionId)
+            usedCheckpointIds = []
             try startNavigation(cp, cal, method: .walkPending)
             walkStart = position; walkLast = position; walkPath = 0
         } catch { routeFailed(error) }
@@ -220,6 +233,10 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         let r = try NavigationPlanner.route(in: dataset, from: cp, to: destination)
         calibration = cal
         route = r
+        routeCheckpoints = RouteCheckpoints.along(r, checkpoints: dataset.activeCheckpoints(floorId: destination.floorId))
+        checkpointPrompt = nil
+        anchor = nil
+        turnDetector.reset()
         calibrationMethod = method
         walkStart = nil; walkLast = nil; walkPath = 0
         lastSegment = 0
@@ -236,7 +253,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     }
 
     private func routeFailed(_ error: Error) {
-        calibration = nil; route = nil
+        calibration = nil; route = nil; routeCheckpoints = []; checkpointPrompt = nil
         beginScanning()
         message = "Couldn't plan a route from that sign (\(error)). Try another sign."
     }
@@ -261,11 +278,15 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
                let two = try? Calibration.fromTwoSigns(first: (last.checkpoint, last.signAR), second: (cp, hit.signAR), arSessionId: sessionId) {
                 cal = two
             } else {
-                cal = try Calibration.fromWall(cp, signARPosition: hit.signAR, wallNormalARHeading: hit.normalHeading, arSessionId: sessionId)
+                cal = try Calibration.fromWall(cp, signARPosition: hit.signAR, wallNormalARHeading: hit.normalHeading,
+                                               arSessionId: sessionId, scale: calibration?.scale ?? 1)
             }
             try startNavigation(cp, cal, method: .wall)
         } catch { return }
         lastSign = (cp, hit.signAR, sessionId)
+        anchor = (cp.signPosition, hit.signAR)
+        usedCheckpointIds.insert(cp.id)
+        checkpointPrompt = nil
         if phase == .navigating { showToast("Position updated from sign \(cp.signText)") }
     }
 
@@ -346,7 +367,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         }
 
         guard phase == .navigating else { return }
-        guard let cal = calibration, let route, cal.isValid(for: sessionId) else {
+        guard let cal0 = calibration, let route, cal0.isValid(for: sessionId) else {
             loseLocalization(nil); return
         }
         guard isNormal else {
@@ -361,9 +382,29 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         lastNavUpdate = now
 
         let camH = ARProjection.horizontal(worldX: Double(transform.columns.3.x), worldZ: Double(transform.columns.3.z))
-        let mapPos = cal.transform.applyInverse(camH)
-        guard let progress = RouteProgress.compute(route: route, position: mapPos, minSegment: lastSegment) else { return }
+        var cal = cal0
+        var mapPos = cal.toMap(camH)
+        guard var progress = RouteProgress.compute(route: route, position: mapPos, minSegment: lastSegment) else { return }
         lastSegment = progress.segmentIndex
+
+        if let ev = turnDetector.add(camH),
+           let i = cal.matchTurn(ev, route: route, alongMeters: progress.alongRouteMeters),
+           i + 1 < route.positions.count {
+            let after = (route.positions[i + 1] - route.positions[i]).heading
+            let fixed = cal.corrected(byTurn: ev, atVertex: route.positions[i], mapHeadingAfter: after, anchor: anchor)
+            calibration = fixed
+            cal = fixed
+            anchor = (route.positions[i], ev.arPoint)
+            lastSegment = i
+            lastArrowAlong = nil; lastArrowCount = -1
+            mapPos = cal.toMap(camH)
+            if let p = RouteProgress.compute(route: route, position: mapPos, minSegment: i) {
+                progress = p; lastSegment = p.segmentIndex
+            }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            showToast("Turn detected — directions updated")
+        }
+        updatePrompt(along: progress.alongRouteMeters)
 
         if ArrivalPolicy.hasArrived(progress) {
             phase = .arrived
@@ -386,9 +427,19 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
             offRouteSince = nil; offRoute = false
         }
 
-        guard !arrowMode else { setArrowsVisible(false); return }
         let placements = ArrowLayout.arrows(route: route, alongMeters: progress.alongRouteMeters)
         updateArrows(placements, along: progress.alongRouteMeters, calibration: cal2, camY: transform.columns.3.y, floorY: floorY)
+    }
+
+    private func updatePrompt(along: Double) {
+        for rc in routeCheckpoints where !usedCheckpointIds.contains(rc.checkpoint.id) && along > rc.alongMeters + 4 {
+            usedCheckpointIds.insert(rc.checkpoint.id)
+            if checkpointPrompt?.checkpoint.id == rc.checkpoint.id { checkpointPrompt = nil }
+        }
+        if checkpointPrompt != nil { return }
+        checkpointPrompt = routeCheckpoints.first {
+            !usedCheckpointIds.contains($0.checkpoint.id) && along >= $0.alongMeters - 6 && along <= $0.alongMeters + 2
+        }
     }
 
     private func updateGuidance(route: NavigationRoute, progress: RouteProgress, cal: Calibration,
@@ -426,6 +477,8 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         limitedSince = nil; offRouteSince = nil; offRoute = false
         lastArrowAlong = nil; lastArrowCount = -1
         tracker.reset()
+        turnDetector.reset(); anchor = nil
+        routeCheckpoints = []; checkpointPrompt = nil; usedCheckpointIds = []
         maneuverText = ""; remainingText = ""
         setArrowsVisible(false)
     }
@@ -434,7 +487,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
 
     private func maybeRunOCR(_ buffer: CVPixelBuffer) {
         guard phase == .scanning || phase == .navigating, !cameraDenied, !ocrInFlight,
-              Date().timeIntervalSince(lastOCR) >= (phase == .scanning ? scanOCRInterval : navOCRInterval) else { return }
+              Date().timeIntervalSince(lastOCR) >= (phase == .scanning ? scanOCRInterval : (checkpointPrompt != nil ? promptOCRInterval : navOCRInterval)) else { return }
         ocrInFlight = true; lastOCR = Date()
         let sid = sessionId, attempt = scanAttemptId
         ocrQueue.async {
@@ -456,6 +509,10 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         ocrInFlight = false
         guard sid == sessionId, attempt == scanAttemptId, phase == .scanning || phase == .navigating else { return } // stale
         let ids = Array(Set(strings.flatMap { SignText.candidates(observed: $0, checkpoints: checkpoints).map(\.id) }))
+        if phase == .scanning {
+            lastOCRText = strings.joined(separator: " ")
+            unknownRoomToken = ids.isEmpty ? Self.roomToken(in: strings, knownSigns: checkpoints.map(\.signText)) : nil
+        }
         switch tracker.add(candidateIds: ids, at: Date()) {
         case .pending: break
         case .confirmed(let id) where phase == .navigating:
@@ -503,7 +560,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         for (i, arrow) in arrows.enumerated() {
             guard i < list.count else { arrow.isEnabled = false; continue }
             let p = list[i]
-            let w = ARProjection.world(fromHorizontal: cal.transform.apply(p.position))
+            let w = ARProjection.world(fromHorizontal: cal.toAR(p.position))
             arrow.position = SIMD3(Float(w.x), y, Float(w.z))
             // Arrow points along its local -Z, same convention as ProbeSession.
             arrow.orientation = simd_quatf(angle: Float(cal.transform.arHeading(fromMap: p.headingRadians) - .pi / 2), axis: [0, 1, 0])
@@ -529,6 +586,20 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     }
 
     // MARK: Text
+
+    /// First 3-5 character token of digits with an optional trailing letter that is not a known sign.
+    private static func roomToken(in strings: [String], knownSigns: [String]) -> String? {
+        let known = Set(knownSigns.map { $0.uppercased() })
+        for s in strings {
+            for raw in s.split(whereSeparator: { !$0.isLetter && !$0.isNumber }) {
+                let t = String(raw).uppercased()
+                guard (3...5).contains(t.count), !known.contains(t) else { continue }
+                let body = t.last!.isLetter ? t.dropLast() : Substring(t)
+                if body.count >= 3, body.allSatisfy({ $0.isASCII && $0.isNumber }) { return t }
+            }
+        }
+        return nil
+    }
 
     private static func describe(_ m: Maneuver?, distance: Double?) -> String {
         guard let m else { return "Continue straight" }
