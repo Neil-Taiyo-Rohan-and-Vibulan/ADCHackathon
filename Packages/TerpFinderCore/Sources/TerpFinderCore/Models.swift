@@ -109,9 +109,18 @@ public struct Checkpoint: Codable, Hashable, Sendable, Identifiable {
     /// Direction the user faces while scanning, map frame.
     public var expectedHeadingRadians: Double
     public var recommendedScanDistanceMeters: Double
+    /// Where the sign itself is (on the wall). Optional; defaults to scan position + facing * scan distance.
+    public var signXMeters: Double?
+    public var signYMeters: Double?
     public var isActive: Bool
 
     public var scanPosition: Vec2 { Vec2(scanXMeters, scanYMeters) }
+    public var signPosition: Vec2 {
+        if let x = signXMeters, let y = signYMeters { return Vec2(x, y) }
+        return scanPosition + Vec2.unit(heading: expectedHeadingRadians) * recommendedScanDistanceMeters
+    }
+    /// Direction the sign's wall faces (out of the wall, into the corridor), map frame.
+    public var wallNormalHeading: Double { normalizeAngle(expectedHeadingRadians + .pi) }
 }
 
 public struct LocalizationZone: Codable, Hashable, Sendable, Identifiable {

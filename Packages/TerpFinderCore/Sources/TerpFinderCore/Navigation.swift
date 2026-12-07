@@ -97,3 +97,97 @@ public enum ArrivalPolicy {
         p.remainingMeters <= thresholdMeters && p.crossTrackMeters <= maxCrossTrackMeters
     }
 }
+
+// MARK: - Wall-based calibration, walk refinement, Find My-style guidance
+
+public extension Calibration {
+    /// Calibrate from the sign's wall as measured by ARKit (vertical plane at the sign).
+    /// Independent of how the user stands: rotation = measured wall normal vs. the plan's wall normal,
+    /// translation = measured sign position vs. the plan's sign position.
+    static func fromWall(_ checkpoint: Checkpoint, signARPosition: Vec2, wallNormalARHeading: Double,
+                         arSessionId: UUID, at time: Date = Date()) throws -> Calibration {
+        guard signARPosition.isFinite, wallNormalARHeading.isFinite else { throw AlignmentError.nonFiniteInput }
+        let theta = normalizeAngle(wallNormalARHeading - checkpoint.wallNormalHeading)
+        let t = signARPosition - checkpoint.signPosition.rotated(by: theta)
+        return Calibration(transform: RigidTransform2D(theta: theta, translation: t), checkpointId: checkpoint.id,
+                           arSessionId: arSessionId, timestamp: time)
+    }
+
+    /// Two signs seen in the same AR session: rotation from the walked displacement (most robust).
+    static func fromTwoSigns(first: (Checkpoint, Vec2), second: (Checkpoint, Vec2), arSessionId: UUID,
+                             at time: Date = Date()) throws -> Calibration {
+        let r = try Alignment.twoCheckpoint(AlignmentPair(map: first.0.signPosition, ar: first.1),
+                                            AlignmentPair(map: second.0.signPosition, ar: second.1),
+                                            maxDistanceMismatchMeters: 3, maxDistanceMismatchFraction: 0.35)
+        return Calibration(transform: r.transform, checkpointId: second.0.id, arSessionId: arSessionId, timestamp: time)
+    }
+
+    /// Walk-to-align: the user walked from `arStart` to `arEnd` along a corridor whose plan direction is
+    /// `mapDirection`. Re-rotates the map about `pivotMap` so the walk lines up with the corridor.
+    /// Returns nil if the walk is too short or disagrees with the corridor by more than `maxCorrection`.
+    func refinedByWalk(arStart: Vec2, arEnd: Vec2, mapDirection: Double, pivotMap: Vec2,
+                       minDistance: Double = 3, maxCorrection: Double = .pi / 3) -> Calibration? {
+        let d = arEnd - arStart
+        guard d.length >= minDistance else { return nil }
+        let correction = normalizeAngle(mapDirection - transform.mapHeading(fromAR: d.heading))
+        guard abs(correction) <= maxCorrection else { return nil }
+        let newTheta = normalizeAngle(d.heading - mapDirection)
+        let pivotAR = transform.apply(pivotMap)
+        var out = self
+        out.transform = RigidTransform2D(theta: newTheta, translation: pivotAR - pivotMap.rotated(by: newTheta))
+        return out
+    }
+}
+
+public extension ARProjection {
+    /// Which way the user is pointing the phone, on the horizontal plane, for any hold: upright (camera
+    /// forward) or flat (top of the phone forward). Sums both horizontal projections; nil if neither has one.
+    /// `forward` = camera -Z in world, `screenUp` = portrait screen-up axis in world.
+    static func pointingHeading(forward f: (x: Double, y: Double, z: Double),
+                                screenUp u: (x: Double, y: Double, z: Double)) -> Double? {
+        let h = horizontal(worldX: f.x, worldZ: f.z) + horizontal(worldX: u.x, worldZ: u.z)
+        guard h.length > 0.2 else { return nil }
+        return h.heading
+    }
+}
+
+public struct Guidance: Hashable, Sendable {
+    /// Map point the arrow points at (a few metres ahead, or the next corner).
+    public var target: Vec2
+    /// Angle to turn, radians: positive = target is to the LEFT (CCW), negative = right.
+    public var relativeBearing: Double
+    public var distanceToTarget: Double
+
+    public var isFacingTarget: Bool { abs(relativeBearing) < 20 * .pi / 180 }
+
+    /// Target = next route vertex if it is within `lookaheadMeters`, else the point `lookaheadMeters` ahead.
+    public static func compute(route: NavigationRoute, progress: RouteProgress, userMapPosition: Vec2,
+                               userMapHeading: Double, lookaheadMeters: Double = 5) -> Guidance? {
+        let pts = route.positions
+        guard pts.count >= 2 else { return nil }
+        var cum = [0.0]
+        for i in 1..<pts.count { cum.append(cum[i - 1] + pts[i].distance(to: pts[i - 1])) }
+        let last = pts.count - 1
+        let k = min(max(progress.segmentIndex, 0), last - 1)
+        let s = progress.alongRouteMeters
+        func point(onSegment j: Int, at along: Double) -> Vec2 {
+            let len = cum[j + 1] - cum[j]
+            guard len > 1e-9 else { return pts[j + 1] }
+            return pts[j] + (pts[j + 1] - pts[j]) * (min(max(along, cum[j]), cum[j + 1]) - cum[j]) / len
+        }
+        let toVertex = cum[k + 1] - s
+        let target: Vec2
+        if toVertex < 1.0 && k + 1 < last {
+            // At a corner: point down the next corridor.
+            target = point(onSegment: k + 1, at: cum[k + 1] + lookaheadMeters)
+        } else if toVertex <= lookaheadMeters {
+            // Approaching a corner or the destination: aim at it, never past it (no through-wall pointing).
+            target = pts[k + 1]
+        } else {
+            target = point(onSegment: k, at: s + lookaheadMeters)
+        }
+        let v = target - userMapPosition
+        guard v.length > 1e-6 else { return Guidance(target: target, relativeBearing: 0, distanceToTarget: 0) }
+        return Guidance(target: target, relativeBearing: normalizeAngle(v.heading - userMapHeading), distanceToTarget: v.length)
+    }
+}

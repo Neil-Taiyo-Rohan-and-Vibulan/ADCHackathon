@@ -54,3 +54,73 @@ final class JohnsonWhittleDraftTests: XCTestCase {
         XCTAssertEqual(route.maneuvers.first?.kind, .depart)
     }
 }
+
+final class WallCalibrationAndGuidanceTests: XCTestCase {
+    func cp() throws -> Checkpoint { try DatasetCodec.syntheticFixture().checkpoints.first { $0.id == "syn-c-s101" }! }
+
+    func testWallCalibrationIgnoresHowUserStands() throws {
+        // S101 sign on the north wall of an east-west corridor; wall normal (out of wall) = -Y on the map.
+        let c = try cp()
+        XCTAssertEqual(c.wallNormalHeading, -.pi / 2, accuracy: 1e-4)
+        let truth = RigidTransform2D(theta: 0.8, translation: Vec2(5, -2))
+        let signAR = truth.apply(c.signPosition)
+        let normalAR = truth.arHeading(fromMap: c.wallNormalHeading)
+        let cal = try Calibration.fromWall(c, signARPosition: signAR, wallNormalARHeading: normalAR, arSessionId: UUID())
+        XCTAssertEqual(cal.transform.theta, 0.8, accuracy: 1e-4)
+        let p = Vec2(33, 7)
+        XCTAssertLessThan(cal.transform.apply(p).distance(to: truth.apply(p)), 1e-3)
+    }
+
+    func testTwoSignCalibration() throws {
+        let ds = try DatasetCodec.syntheticFixture()
+        let a = ds.checkpoints.first { $0.id == "syn-c-s101" }!, b = ds.checkpoints.first { $0.id == "syn-c-s103" }!
+        let truth = RigidTransform2D(theta: -2.0, translation: Vec2(1, 1))
+        let cal = try Calibration.fromTwoSigns(first: (a, truth.apply(a.signPosition)), second: (b, truth.apply(b.signPosition)),
+                                               arSessionId: UUID())
+        XCTAssertEqual(cal.transform.theta, -2.0, accuracy: 1e-6)
+    }
+
+    func testWalkRefinementFixesARotatedCalibration() throws {
+        let c = try cp()
+        let truth = RigidTransform2D(theta: 0.3, translation: Vec2(2, 2))
+        // Bad calibration: rotated 40 degrees wrong, but anchored correctly at the sign.
+        let pivotAR = truth.apply(c.signPosition)
+        let badTheta = 0.3 + 40 * Double.pi / 180
+        var bad = Calibration(transform: RigidTransform2D(theta: badTheta, translation: pivotAR - c.signPosition.rotated(by: badTheta)),
+                              checkpointId: c.id, arSessionId: UUID(), timestamp: Date())
+        // User really walks 6 m east along the corridor (map +X).
+        let start = truth.apply(Vec2(10, 0)), end = truth.apply(Vec2(16, 0))
+        bad = try XCTUnwrap(bad.refinedByWalk(arStart: start, arEnd: end, mapDirection: 0, pivotMap: c.signPosition))
+        XCTAssertEqual(bad.transform.theta, 0.3, accuracy: 1e-6)
+        XCTAssertNil(bad.refinedByWalk(arStart: start, arEnd: truth.apply(Vec2(11, 0)), mapDirection: 0, pivotMap: c.signPosition))
+        XCTAssertNil(bad.refinedByWalk(arStart: start, arEnd: truth.apply(Vec2(10, 6)), mapDirection: 0, pivotMap: c.signPosition))
+    }
+
+    func testPointingHeadingUprightAndFlat() {
+        // Upright, looking along AR -Z: forward (0,0,-1), screen up (0,1,0) -> heading +pi/2.
+        XCTAssertEqual(ARProjection.pointingHeading(forward: (0, 0, -1), screenUp: (0, 1, 0))!, .pi / 2, accuracy: 1e-9)
+        // Flat on the hand, top of phone toward +X: forward points down, screen up = (1,0,0) -> heading 0.
+        XCTAssertEqual(ARProjection.pointingHeading(forward: (0, -1, 0), screenUp: (1, 0, 0))!, 0, accuracy: 1e-9)
+        // Tilted 45 degrees toward +X: both agree.
+        let r = 0.5.squareRoot()
+        XCTAssertEqual(ARProjection.pointingHeading(forward: (r, -r, 0), screenUp: (r, r, 0))!, 0, accuracy: 1e-9)
+    }
+
+    func testGuidanceTargetsAndTurnSigns() throws {
+        let ds = try DatasetCodec.syntheticFixture()
+        let route = try NavigationPlanner.route(in: ds, from: ds.checkpoints.first { $0.id == "syn-c-s101" }!, to: ds.room("syn-r-s120")!)
+        // (10,0) -> (20,0) -> (20,20) -> (30,20). Standing at (12,0) facing east: target 5 m ahead, dead ahead.
+        func g(_ p: Vec2, _ h: Double) -> Guidance { Guidance.compute(route: route, progress: RouteProgress.compute(route: route, position: p)!,
+                                                                      userMapPosition: p, userMapHeading: h)! }
+        let a = g(Vec2(12, 0), 0)
+        XCTAssertEqual(a.target.x, 17, accuracy: 1e-9); XCTAssertEqual(a.relativeBearing, 0, accuracy: 1e-9); XCTAssertTrue(a.isFacingTarget)
+        // 3 m before the corner: aim at the corner, not through the wall.
+        XCTAssertEqual(g(Vec2(17, 0), 0).target, Vec2(20, 0))
+        // At the corner facing east: target is up the north corridor -> turn LEFT (positive).
+        let c = g(Vec2(19.6, 0), 0)
+        XCTAssertEqual(c.target.y, 5, accuracy: 1e-6); XCTAssertGreaterThan(c.relativeBearing, 1.0)
+        // In the north corridor near the top, facing north: next turn is right (negative) at the corner.
+        let d = g(Vec2(20, 19.5), .pi / 2)
+        XCTAssertLessThan(d.relativeBearing, -1.0)
+    }
+}

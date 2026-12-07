@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "is_synthetic": false,
-  "notice": "DRAFT: positions read from a reference-only plan, scale ESTIMATED (plan is not to scale). Unverified; check directions against what you see.",
+  "notice": "DRAFT generated from a reference-only floor plan; scale ESTIMATED (plan is not to scale). Check directions against what you see.",
   "release": {
-    "id": "jw-draft-1",
+    "id": "jw-draft-2",
     "building_id": "jw",
-    "version": 1,
-    "manifest_path": "local/jw/1/manifest.json",
+    "version": 2,
+    "manifest_path": "local/jw/2/manifest.json",
     "checksum": null,
     "publication_status": "draft",
     "created_at": "2026-12-06T00:00:00Z",
@@ -47,32 +47,11 @@
       "node_type": "corner"
     },
     {
-      "id": "jw-n-d1220",
+      "id": "jw-n-w_end",
       "floor_id": "jw-floor-1",
-      "x_meters": 3.66,
+      "x_meters": 2.288,
       "y_meters": 36.981,
-      "node_type": "doorway"
-    },
-    {
-      "id": "jw-n-d1207",
-      "floor_id": "jw-floor-1",
-      "x_meters": 25.544,
-      "y_meters": 36.981,
-      "node_type": "doorway"
-    },
-    {
-      "id": "jw-n-d1206",
-      "floor_id": "jw-floor-1",
-      "x_meters": 28.594,
-      "y_meters": 36.981,
-      "node_type": "doorway"
-    },
-    {
-      "id": "jw-n-d1201",
-      "floor_id": "jw-floor-1",
-      "x_meters": 35.075,
-      "y_meters": 36.981,
-      "node_type": "doorway"
+      "node_type": "corner"
     },
     {
       "id": "jw-n-x1194",
@@ -80,20 +59,6 @@
       "x_meters": 38.125,
       "y_meters": 36.981,
       "node_type": "intersection"
-    },
-    {
-      "id": "jw-n-d1101",
-      "floor_id": "jw-floor-1",
-      "x_meters": 40.184,
-      "y_meters": 36.981,
-      "node_type": "doorway"
-    },
-    {
-      "id": "jw-n-d1111",
-      "floor_id": "jw-floor-1",
-      "x_meters": 48.038,
-      "y_meters": 36.981,
-      "node_type": "doorway"
     },
     {
       "id": "jw-n-lobby",
@@ -110,18 +75,18 @@
       "node_type": "entrance"
     },
     {
-      "id": "jw-n-d1117",
+      "id": "jw-n-c1117",
       "floor_id": "jw-floor-1",
-      "x_meters": 58.331,
-      "y_meters": 34.312,
-      "node_type": "doorway"
+      "x_meters": 57.95,
+      "y_meters": 33.55,
+      "node_type": "corner"
     },
     {
       "id": "jw-n-c1193",
       "floor_id": "jw-floor-1",
       "x_meters": 57.569,
       "y_meters": 28.212,
-      "node_type": "hallway"
+      "node_type": "corner"
     },
     {
       "id": "jw-n-c1192n",
@@ -138,157 +103,709 @@
       "node_type": "corner"
     },
     {
-      "id": "jw-n-d1131",
+      "id": "jw-n-s_end",
+      "floor_id": "jw-floor-1",
+      "x_meters": 63.669,
+      "y_meters": 4.956,
+      "node_type": "corner"
+    },
+    {
+      "id": "jw-n-door-1253",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 84.18,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1251",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 80.749,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1250",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 80.825,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1246",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 76.86,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1244",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 73.162,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1242",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 69.464,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1240",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 65.766,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1238",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 62.067,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1236",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 58.369,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1234",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 54.671,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1232",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 50.973,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1230",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 47.275,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1245",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 72.819,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1243",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 69.166,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1241",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 65.514,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1239",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 61.862,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1237",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 58.209,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1235",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 54.557,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1233",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 50.904,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1231",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 47.252,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1220",
+      "floor_id": "jw-floor-1",
+      "x_meters": 2.592,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1218",
+      "floor_id": "jw-floor-1",
+      "x_meters": 6.634,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1214",
+      "floor_id": "jw-floor-1",
+      "x_meters": 11.666,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1213",
+      "floor_id": "jw-floor-1",
+      "x_meters": 16.394,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1211",
+      "floor_id": "jw-floor-1",
+      "x_meters": 20.587,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1207",
+      "floor_id": "jw-floor-1",
+      "x_meters": 25.315,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1205",
+      "floor_id": "jw-floor-1",
+      "x_meters": 28.212,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1203",
+      "floor_id": "jw-floor-1",
+      "x_meters": 31.262,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1201",
+      "floor_id": "jw-floor-1",
+      "x_meters": 35.075,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1206",
+      "floor_id": "jw-floor-1",
+      "x_meters": 28.594,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1197",
+      "floor_id": "jw-floor-1",
+      "x_meters": 40.565,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1101",
+      "floor_id": "jw-floor-1",
+      "x_meters": 40.336,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1111",
+      "floor_id": "jw-floor-1",
+      "x_meters": 48.19,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1112",
+      "floor_id": "jw-floor-1",
+      "x_meters": 51.087,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1117",
+      "floor_id": "jw-floor-1",
+      "x_meters": 56.173,
+      "y_meters": 39.296,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1134",
+      "floor_id": "jw-floor-1",
+      "x_meters": 63.669,
+      "y_meters": 12.581,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-door-1131",
       "floor_id": "jw-floor-1",
       "x_meters": 63.669,
       "y_meters": 16.012,
       "node_type": "doorway"
     },
     {
-      "id": "jw-n-d1133",
+      "id": "jw-n-door-1133",
       "floor_id": "jw-floor-1",
       "x_meters": 63.669,
       "y_meters": 13.954,
       "node_type": "doorway"
     },
     {
-      "id": "jw-n-d1135",
+      "id": "jw-n-door-1135",
       "floor_id": "jw-floor-1",
       "x_meters": 63.669,
-      "y_meters": 11.285,
+      "y_meters": 11.438,
       "node_type": "doorway"
     },
     {
-      "id": "jw-n-d1137",
+      "id": "jw-n-door-1137",
       "floor_id": "jw-floor-1",
       "x_meters": 63.669,
       "y_meters": 8.769,
-      "node_type": "doorway"
-    },
-    {
-      "id": "jw-n-d1139",
-      "floor_id": "jw-floor-1",
-      "x_meters": 63.669,
-      "y_meters": 5.337,
       "node_type": "doorway"
     }
   ],
   "edges": [
     {
-      "id": "jw-e-ww_n-ww_s",
+      "id": "jw-e-ww_n-door-1253",
       "from_node_id": "jw-n-ww_n",
+      "to_node_id": "jw-n-door-1253",
+      "weight_meters": 0.077,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1253-door-1250",
+      "from_node_id": "jw-n-door-1253",
+      "to_node_id": "jw-n-door-1250",
+      "weight_meters": 3.356,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1250-door-1251",
+      "from_node_id": "jw-n-door-1250",
+      "to_node_id": "jw-n-door-1251",
+      "weight_meters": 0.077,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1251-door-1246",
+      "from_node_id": "jw-n-door-1251",
+      "to_node_id": "jw-n-door-1246",
+      "weight_meters": 3.89,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1246-door-1244",
+      "from_node_id": "jw-n-door-1246",
+      "to_node_id": "jw-n-door-1244",
+      "weight_meters": 3.699,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1244-door-1245",
+      "from_node_id": "jw-n-door-1244",
+      "to_node_id": "jw-n-door-1245",
+      "weight_meters": 0.344,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1245-door-1242",
+      "from_node_id": "jw-n-door-1245",
+      "to_node_id": "jw-n-door-1242",
+      "weight_meters": 3.356,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1242-door-1243",
+      "from_node_id": "jw-n-door-1242",
+      "to_node_id": "jw-n-door-1243",
+      "weight_meters": 0.298,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1243-door-1240",
+      "from_node_id": "jw-n-door-1243",
+      "to_node_id": "jw-n-door-1240",
+      "weight_meters": 3.402,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1240-door-1241",
+      "from_node_id": "jw-n-door-1240",
+      "to_node_id": "jw-n-door-1241",
+      "weight_meters": 0.253,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1241-door-1238",
+      "from_node_id": "jw-n-door-1241",
+      "to_node_id": "jw-n-door-1238",
+      "weight_meters": 3.448,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1238-door-1239",
+      "from_node_id": "jw-n-door-1238",
+      "to_node_id": "jw-n-door-1239",
+      "weight_meters": 0.207,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1239-door-1236",
+      "from_node_id": "jw-n-door-1239",
+      "to_node_id": "jw-n-door-1236",
+      "weight_meters": 3.493,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1236-door-1237",
+      "from_node_id": "jw-n-door-1236",
+      "to_node_id": "jw-n-door-1237",
+      "weight_meters": 0.161,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1237-door-1234",
+      "from_node_id": "jw-n-door-1237",
+      "to_node_id": "jw-n-door-1234",
+      "weight_meters": 3.539,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1234-door-1235",
+      "from_node_id": "jw-n-door-1234",
+      "to_node_id": "jw-n-door-1235",
+      "weight_meters": 0.115,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1235-door-1232",
+      "from_node_id": "jw-n-door-1235",
+      "to_node_id": "jw-n-door-1232",
+      "weight_meters": 3.585,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1232-door-1233",
+      "from_node_id": "jw-n-door-1232",
+      "to_node_id": "jw-n-door-1233",
+      "weight_meters": 0.07,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1233-door-1230",
+      "from_node_id": "jw-n-door-1233",
+      "to_node_id": "jw-n-door-1230",
+      "weight_meters": 3.631,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1230-door-1231",
+      "from_node_id": "jw-n-door-1230",
+      "to_node_id": "jw-n-door-1231",
+      "weight_meters": 0.024,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1231-ww_s",
+      "from_node_id": "jw-n-door-1231",
       "to_node_id": "jw-n-ww_s",
-      "weight_meters": 47.275,
+      "weight_meters": 10.272,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-ww_s-d1220",
+      "id": "jw-e-w_end-door-1220",
+      "from_node_id": "jw-n-w_end",
+      "to_node_id": "jw-n-door-1220",
+      "weight_meters": 0.306,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1220-door-1218",
+      "from_node_id": "jw-n-door-1220",
+      "to_node_id": "jw-n-door-1218",
+      "weight_meters": 4.042,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1218-ww_s",
+      "from_node_id": "jw-n-door-1218",
+      "to_node_id": "jw-n-ww_s",
+      "weight_meters": 0.611,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-ww_s-door-1214",
       "from_node_id": "jw-n-ww_s",
-      "to_node_id": "jw-n-d1220",
-      "weight_meters": 3.584,
+      "to_node_id": "jw-n-door-1214",
+      "weight_meters": 4.424,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-ww_s-d1207",
-      "from_node_id": "jw-n-ww_s",
-      "to_node_id": "jw-n-d1207",
-      "weight_meters": 18.3,
+      "id": "jw-e-door-1214-door-1213",
+      "from_node_id": "jw-n-door-1214",
+      "to_node_id": "jw-n-door-1213",
+      "weight_meters": 4.729,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-d1207-d1206",
-      "from_node_id": "jw-n-d1207",
-      "to_node_id": "jw-n-d1206",
-      "weight_meters": 3.05,
+      "id": "jw-e-door-1213-door-1211",
+      "from_node_id": "jw-n-door-1213",
+      "to_node_id": "jw-n-door-1211",
+      "weight_meters": 4.195,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-d1206-d1201",
-      "from_node_id": "jw-n-d1206",
-      "to_node_id": "jw-n-d1201",
-      "weight_meters": 6.481,
+      "id": "jw-e-door-1211-door-1207",
+      "from_node_id": "jw-n-door-1211",
+      "to_node_id": "jw-n-door-1207",
+      "weight_meters": 4.728,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-d1201-x1194",
-      "from_node_id": "jw-n-d1201",
+      "id": "jw-e-door-1207-door-1205",
+      "from_node_id": "jw-n-door-1207",
+      "to_node_id": "jw-n-door-1205",
+      "weight_meters": 2.899,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1205-door-1206",
+      "from_node_id": "jw-n-door-1205",
+      "to_node_id": "jw-n-door-1206",
+      "weight_meters": 0.382,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1206-door-1203",
+      "from_node_id": "jw-n-door-1206",
+      "to_node_id": "jw-n-door-1203",
+      "weight_meters": 2.67,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1203-door-1201",
+      "from_node_id": "jw-n-door-1203",
+      "to_node_id": "jw-n-door-1201",
+      "weight_meters": 3.813,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1201-x1194",
+      "from_node_id": "jw-n-door-1201",
       "to_node_id": "jw-n-x1194",
-      "weight_meters": 3.05,
+      "weight_meters": 3.051,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-x1194-d1101",
+      "id": "jw-e-x1194-door-1101",
       "from_node_id": "jw-n-x1194",
-      "to_node_id": "jw-n-d1101",
-      "weight_meters": 2.059,
+      "to_node_id": "jw-n-door-1101",
+      "weight_meters": 2.212,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-d1101-d1111",
-      "from_node_id": "jw-n-d1101",
-      "to_node_id": "jw-n-d1111",
-      "weight_meters": 7.854,
+      "id": "jw-e-door-1101-door-1197",
+      "from_node_id": "jw-n-door-1101",
+      "to_node_id": "jw-n-door-1197",
+      "weight_meters": 0.23,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-d1111-lobby",
-      "from_node_id": "jw-n-d1111",
+      "id": "jw-e-door-1197-door-1111",
+      "from_node_id": "jw-n-door-1197",
+      "to_node_id": "jw-n-door-1111",
+      "weight_meters": 7.626,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1111-door-1112",
+      "from_node_id": "jw-n-door-1111",
+      "to_node_id": "jw-n-door-1112",
+      "weight_meters": 2.899,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1112-lobby",
+      "from_node_id": "jw-n-door-1112",
       "to_node_id": "jw-n-lobby",
-      "weight_meters": 8.235,
+      "weight_meters": 5.186,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-lobby-e1199",
+      "id": "jw-e-lobby-door-1117",
       "from_node_id": "jw-n-lobby",
+      "to_node_id": "jw-n-door-1117",
+      "weight_meters": 2.318,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1117-e1199",
+      "from_node_id": "jw-n-door-1117",
       "to_node_id": "jw-n-e1199",
-      "weight_meters": 5.343,
+      "weight_meters": 3.026,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-lobby-d1117",
+      "id": "jw-e-lobby-c1117",
       "from_node_id": "jw-n-lobby",
-      "to_node_id": "jw-n-d1117",
-      "weight_meters": 3.37,
+      "to_node_id": "jw-n-c1117",
+      "weight_meters": 3.82,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-d1117-c1193",
-      "from_node_id": "jw-n-d1117",
+      "id": "jw-e-c1117-c1193",
+      "from_node_id": "jw-n-c1117",
       "to_node_id": "jw-n-c1193",
-      "weight_meters": 6.147,
+      "weight_meters": 5.352,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
@@ -298,7 +815,7 @@
       "id": "jw-e-c1193-c1192n",
       "from_node_id": "jw-n-c1193",
       "to_node_id": "jw-n-c1192n",
-      "weight_meters": 8.54,
+      "weight_meters": 8.541,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
@@ -308,57 +825,67 @@
       "id": "jw-e-c1192n-c1192",
       "from_node_id": "jw-n-c1192n",
       "to_node_id": "jw-n-c1192",
-      "weight_meters": 6.1,
+      "weight_meters": 6.101,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-c1192-d1131",
+      "id": "jw-e-c1192-door-1131",
       "from_node_id": "jw-n-c1192",
-      "to_node_id": "jw-n-d1131",
-      "weight_meters": 3.66,
+      "to_node_id": "jw-n-door-1131",
+      "weight_meters": 3.661,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-d1131-d1133",
-      "from_node_id": "jw-n-d1131",
-      "to_node_id": "jw-n-d1133",
-      "weight_meters": 2.058,
+      "id": "jw-e-door-1131-door-1133",
+      "from_node_id": "jw-n-door-1131",
+      "to_node_id": "jw-n-door-1133",
+      "weight_meters": 2.06,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-d1133-d1135",
-      "from_node_id": "jw-n-d1133",
-      "to_node_id": "jw-n-d1135",
-      "weight_meters": 2.669,
+      "id": "jw-e-door-1133-door-1134",
+      "from_node_id": "jw-n-door-1133",
+      "to_node_id": "jw-n-door-1134",
+      "weight_meters": 1.374,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-d1135-d1137",
-      "from_node_id": "jw-n-d1135",
-      "to_node_id": "jw-n-d1137",
-      "weight_meters": 2.516,
+      "id": "jw-e-door-1134-door-1135",
+      "from_node_id": "jw-n-door-1134",
+      "to_node_id": "jw-n-door-1135",
+      "weight_meters": 1.145,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw-e-d1137-d1139",
-      "from_node_id": "jw-n-d1137",
-      "to_node_id": "jw-n-d1139",
-      "weight_meters": 3.432,
+      "id": "jw-e-door-1135-door-1137",
+      "from_node_id": "jw-n-door-1135",
+      "to_node_id": "jw-n-door-1137",
+      "weight_meters": 2.67,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-door-1137-s_end",
+      "from_node_id": "jw-n-door-1137",
+      "to_node_id": "jw-n-s_end",
+      "weight_meters": 3.813,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
@@ -375,11 +902,203 @@
       "is_public": true
     },
     {
+      "id": "jw-r-1253",
+      "floor_id": "jw-floor-1",
+      "room_number": "1253",
+      "display_name": "Single",
+      "doorway_node_id": "jw-n-door-1253",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1251",
+      "floor_id": "jw-floor-1",
+      "room_number": "1251",
+      "display_name": "Single",
+      "doorway_node_id": "jw-n-door-1251",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1250",
+      "floor_id": "jw-floor-1",
+      "room_number": "1250",
+      "display_name": "RA Room",
+      "doorway_node_id": "jw-n-door-1250",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1246",
+      "floor_id": "jw-floor-1",
+      "room_number": "1246",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1246",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1244",
+      "floor_id": "jw-floor-1",
+      "room_number": "1244",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1244",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1242",
+      "floor_id": "jw-floor-1",
+      "room_number": "1242",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1242",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1240",
+      "floor_id": "jw-floor-1",
+      "room_number": "1240",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1240",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1238",
+      "floor_id": "jw-floor-1",
+      "room_number": "1238",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1238",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1236",
+      "floor_id": "jw-floor-1",
+      "room_number": "1236",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1236",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1234",
+      "floor_id": "jw-floor-1",
+      "room_number": "1234",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1234",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1232",
+      "floor_id": "jw-floor-1",
+      "room_number": "1232",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1232",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1230",
+      "floor_id": "jw-floor-1",
+      "room_number": "1230",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1230",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1245",
+      "floor_id": "jw-floor-1",
+      "room_number": "1245",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1245",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1243",
+      "floor_id": "jw-floor-1",
+      "room_number": "1243",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1243",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1241",
+      "floor_id": "jw-floor-1",
+      "room_number": "1241",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1241",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1239",
+      "floor_id": "jw-floor-1",
+      "room_number": "1239",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1239",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1237",
+      "floor_id": "jw-floor-1",
+      "room_number": "1237",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1237",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1235",
+      "floor_id": "jw-floor-1",
+      "room_number": "1235",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1235",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1233",
+      "floor_id": "jw-floor-1",
+      "room_number": "1233",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1233",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1231",
+      "floor_id": "jw-floor-1",
+      "room_number": "1231",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1231",
+      "is_public": true
+    },
+    {
       "id": "jw-r-1220",
       "floor_id": "jw-floor-1",
       "room_number": "1220",
       "display_name": "Study Room",
-      "doorway_node_id": "jw-n-d1220",
+      "doorway_node_id": "jw-n-door-1220",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1218",
+      "floor_id": "jw-floor-1",
+      "room_number": "1218",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1218",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1214",
+      "floor_id": "jw-floor-1",
+      "room_number": "1214",
+      "display_name": "Staff Apartment",
+      "doorway_node_id": "jw-n-door-1214",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1213",
+      "floor_id": "jw-floor-1",
+      "room_number": "1213",
+      "display_name": "Double",
+      "doorway_node_id": "jw-n-door-1213",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1211",
+      "floor_id": "jw-floor-1",
+      "room_number": "1211",
+      "display_name": "ADA Bath",
+      "doorway_node_id": "jw-n-door-1211",
       "is_public": true
     },
     {
@@ -387,15 +1106,23 @@
       "floor_id": "jw-floor-1",
       "room_number": "1207",
       "display_name": "Laundry",
-      "doorway_node_id": "jw-n-d1207",
+      "doorway_node_id": "jw-n-door-1207",
       "is_public": true
     },
     {
-      "id": "jw-r-1206",
+      "id": "jw-r-1205",
       "floor_id": "jw-floor-1",
-      "room_number": "1206",
-      "display_name": "Floor Lounge",
-      "doorway_node_id": "jw-n-d1206",
+      "room_number": "1205",
+      "display_name": "Trash & Recycling",
+      "doorway_node_id": "jw-n-door-1205",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1203",
+      "floor_id": "jw-floor-1",
+      "room_number": "1203",
+      "display_name": "Main Security",
+      "doorway_node_id": "jw-n-door-1203",
       "is_public": true
     },
     {
@@ -403,7 +1130,23 @@
       "floor_id": "jw-floor-1",
       "room_number": "1201",
       "display_name": "Music Room",
-      "doorway_node_id": "jw-n-d1201",
+      "doorway_node_id": "jw-n-door-1201",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1206",
+      "floor_id": "jw-floor-1",
+      "room_number": "1206",
+      "display_name": "Floor Lounge",
+      "doorway_node_id": "jw-n-door-1206",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1197",
+      "floor_id": "jw-floor-1",
+      "room_number": "1197",
+      "display_name": "Elevator",
+      "doorway_node_id": "jw-n-door-1197",
       "is_public": true
     },
     {
@@ -411,7 +1154,7 @@
       "floor_id": "jw-floor-1",
       "room_number": "1101",
       "display_name": "Conference Room",
-      "doorway_node_id": "jw-n-d1101",
+      "doorway_node_id": "jw-n-door-1101",
       "is_public": true
     },
     {
@@ -419,14 +1162,22 @@
       "floor_id": "jw-floor-1",
       "room_number": "1111",
       "display_name": "Study Group Room",
-      "doorway_node_id": "jw-n-d1111",
+      "doorway_node_id": "jw-n-door-1111",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1112",
+      "floor_id": "jw-floor-1",
+      "room_number": "1112",
+      "display_name": "Service Desk",
+      "doorway_node_id": "jw-n-door-1112",
       "is_public": true
     },
     {
       "id": "jw-r-1199",
       "floor_id": "jw-floor-1",
       "room_number": "1199",
-      "display_name": "Main Entrance Vestibule",
+      "display_name": "Main Entrance",
       "doorway_node_id": "jw-n-e1199",
       "is_public": true
     },
@@ -435,7 +1186,23 @@
       "floor_id": "jw-floor-1",
       "room_number": "1117",
       "display_name": "Multi-Purpose Living Room",
-      "doorway_node_id": "jw-n-d1117",
+      "doorway_node_id": "jw-n-door-1117",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1127",
+      "floor_id": "jw-floor-1",
+      "room_number": "1127",
+      "display_name": "Kitchen",
+      "doorway_node_id": "jw-n-c1192",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1134",
+      "floor_id": "jw-floor-1",
+      "room_number": "1134",
+      "display_name": "Office",
+      "doorway_node_id": "jw-n-door-1134",
       "is_public": true
     },
     {
@@ -443,7 +1210,7 @@
       "floor_id": "jw-floor-1",
       "room_number": "1131",
       "display_name": "Office",
-      "doorway_node_id": "jw-n-d1131",
+      "doorway_node_id": "jw-n-door-1131",
       "is_public": true
     },
     {
@@ -451,7 +1218,7 @@
       "floor_id": "jw-floor-1",
       "room_number": "1133",
       "display_name": "Office",
-      "doorway_node_id": "jw-n-d1133",
+      "doorway_node_id": "jw-n-door-1133",
       "is_public": true
     },
     {
@@ -459,7 +1226,7 @@
       "floor_id": "jw-floor-1",
       "room_number": "1135",
       "display_name": "Office",
-      "doorway_node_id": "jw-n-d1135",
+      "doorway_node_id": "jw-n-door-1135",
       "is_public": true
     },
     {
@@ -467,7 +1234,7 @@
       "floor_id": "jw-floor-1",
       "room_number": "1137",
       "display_name": "Office",
-      "doorway_node_id": "jw-n-d1137",
+      "doorway_node_id": "jw-n-door-1137",
       "is_public": true
     },
     {
@@ -475,7 +1242,7 @@
       "floor_id": "jw-floor-1",
       "room_number": "1139",
       "display_name": "Conference Room",
-      "doorway_node_id": "jw-n-d1139",
+      "doorway_node_id": "jw-n-s_end",
       "is_public": true
     }
   ],
@@ -489,7 +1256,309 @@
       "normalized_sign_text": "1255",
       "scan_x_meters": 7.244,
       "scan_y_meters": 84.256,
+      "sign_x_meters": 7.244,
+      "sign_y_meters": 85.156,
       "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1253",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1253",
+      "node_id": "jw-n-door-1253",
+      "sign_text": "1253",
+      "normalized_sign_text": "1253",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 84.18,
+      "sign_x_meters": 8.144,
+      "sign_y_meters": 84.18,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1251",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1251",
+      "node_id": "jw-n-door-1251",
+      "sign_text": "1251",
+      "normalized_sign_text": "1251",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 80.749,
+      "sign_x_meters": 8.144,
+      "sign_y_meters": 80.749,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1250",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1250",
+      "node_id": "jw-n-door-1250",
+      "sign_text": "1250",
+      "normalized_sign_text": "1250",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 80.825,
+      "sign_x_meters": 6.344,
+      "sign_y_meters": 80.825,
+      "expected_heading_radians": -3.141593,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1246",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1246",
+      "node_id": "jw-n-door-1246",
+      "sign_text": "1246",
+      "normalized_sign_text": "1246",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 76.86,
+      "sign_x_meters": 6.344,
+      "sign_y_meters": 76.86,
+      "expected_heading_radians": -3.141593,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1244",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1244",
+      "node_id": "jw-n-door-1244",
+      "sign_text": "1244",
+      "normalized_sign_text": "1244",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 73.162,
+      "sign_x_meters": 6.344,
+      "sign_y_meters": 73.162,
+      "expected_heading_radians": -3.141593,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1242",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1242",
+      "node_id": "jw-n-door-1242",
+      "sign_text": "1242",
+      "normalized_sign_text": "1242",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 69.464,
+      "sign_x_meters": 6.344,
+      "sign_y_meters": 69.464,
+      "expected_heading_radians": -3.141593,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1240",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1240",
+      "node_id": "jw-n-door-1240",
+      "sign_text": "1240",
+      "normalized_sign_text": "1240",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 65.766,
+      "sign_x_meters": 6.344,
+      "sign_y_meters": 65.766,
+      "expected_heading_radians": -3.141593,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1238",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1238",
+      "node_id": "jw-n-door-1238",
+      "sign_text": "1238",
+      "normalized_sign_text": "1238",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 62.067,
+      "sign_x_meters": 6.344,
+      "sign_y_meters": 62.067,
+      "expected_heading_radians": -3.141593,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1236",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1236",
+      "node_id": "jw-n-door-1236",
+      "sign_text": "1236",
+      "normalized_sign_text": "1236",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 58.369,
+      "sign_x_meters": 6.344,
+      "sign_y_meters": 58.369,
+      "expected_heading_radians": -3.141593,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1234",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1234",
+      "node_id": "jw-n-door-1234",
+      "sign_text": "1234",
+      "normalized_sign_text": "1234",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 54.671,
+      "sign_x_meters": 6.344,
+      "sign_y_meters": 54.671,
+      "expected_heading_radians": -3.141593,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1232",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1232",
+      "node_id": "jw-n-door-1232",
+      "sign_text": "1232",
+      "normalized_sign_text": "1232",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 50.973,
+      "sign_x_meters": 6.344,
+      "sign_y_meters": 50.973,
+      "expected_heading_radians": -3.141593,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1230",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1230",
+      "node_id": "jw-n-door-1230",
+      "sign_text": "1230",
+      "normalized_sign_text": "1230",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 47.275,
+      "sign_x_meters": 6.344,
+      "sign_y_meters": 47.275,
+      "expected_heading_radians": -3.141593,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1245",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1245",
+      "node_id": "jw-n-door-1245",
+      "sign_text": "1245",
+      "normalized_sign_text": "1245",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 72.819,
+      "sign_x_meters": 8.144,
+      "sign_y_meters": 72.819,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1243",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1243",
+      "node_id": "jw-n-door-1243",
+      "sign_text": "1243",
+      "normalized_sign_text": "1243",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 69.166,
+      "sign_x_meters": 8.144,
+      "sign_y_meters": 69.166,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1241",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1241",
+      "node_id": "jw-n-door-1241",
+      "sign_text": "1241",
+      "normalized_sign_text": "1241",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 65.514,
+      "sign_x_meters": 8.144,
+      "sign_y_meters": 65.514,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1239",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1239",
+      "node_id": "jw-n-door-1239",
+      "sign_text": "1239",
+      "normalized_sign_text": "1239",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 61.862,
+      "sign_x_meters": 8.144,
+      "sign_y_meters": 61.862,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1237",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1237",
+      "node_id": "jw-n-door-1237",
+      "sign_text": "1237",
+      "normalized_sign_text": "1237",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 58.209,
+      "sign_x_meters": 8.144,
+      "sign_y_meters": 58.209,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1235",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1235",
+      "node_id": "jw-n-door-1235",
+      "sign_text": "1235",
+      "normalized_sign_text": "1235",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 54.557,
+      "sign_x_meters": 8.144,
+      "sign_y_meters": 54.557,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1233",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1233",
+      "node_id": "jw-n-door-1233",
+      "sign_text": "1233",
+      "normalized_sign_text": "1233",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 50.904,
+      "sign_x_meters": 8.144,
+      "sign_y_meters": 50.904,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1231",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1231",
+      "node_id": "jw-n-door-1231",
+      "sign_text": "1231",
+      "normalized_sign_text": "1231",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 47.252,
+      "sign_x_meters": 8.144,
+      "sign_y_meters": 47.252,
+      "expected_heading_radians": 0.0,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
     },
@@ -497,12 +1566,74 @@
       "id": "jw-c-1220",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1220",
-      "node_id": "jw-n-d1220",
+      "node_id": "jw-n-door-1220",
       "sign_text": "1220",
       "normalized_sign_text": "1220",
-      "scan_x_meters": 3.66,
+      "scan_x_meters": 2.592,
       "scan_y_meters": 36.981,
+      "sign_x_meters": 2.592,
+      "sign_y_meters": 36.081,
       "expected_heading_radians": -1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1218",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1218",
+      "node_id": "jw-n-door-1218",
+      "sign_text": "1218",
+      "normalized_sign_text": "1218",
+      "scan_x_meters": 6.634,
+      "scan_y_meters": 36.981,
+      "sign_x_meters": 6.634,
+      "sign_y_meters": 36.081,
+      "expected_heading_radians": -1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1214",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1214",
+      "node_id": "jw-n-door-1214",
+      "sign_text": "1214",
+      "normalized_sign_text": "1214",
+      "scan_x_meters": 11.666,
+      "scan_y_meters": 36.981,
+      "sign_x_meters": 11.666,
+      "sign_y_meters": 36.081,
+      "expected_heading_radians": -1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1213",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1213",
+      "node_id": "jw-n-door-1213",
+      "sign_text": "1213",
+      "normalized_sign_text": "1213",
+      "scan_x_meters": 16.394,
+      "scan_y_meters": 36.981,
+      "sign_x_meters": 16.394,
+      "sign_y_meters": 37.881,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1211",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1211",
+      "node_id": "jw-n-door-1211",
+      "sign_text": "1211",
+      "normalized_sign_text": "1211",
+      "scan_x_meters": 20.587,
+      "scan_y_meters": 36.981,
+      "sign_x_meters": 20.587,
+      "sign_y_meters": 37.881,
+      "expected_heading_radians": 1.570796,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
     },
@@ -510,11 +1641,58 @@
       "id": "jw-c-1207",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1207",
-      "node_id": "jw-n-d1207",
+      "node_id": "jw-n-door-1207",
       "sign_text": "1207",
       "normalized_sign_text": "1207",
-      "scan_x_meters": 25.544,
+      "scan_x_meters": 25.315,
       "scan_y_meters": 36.981,
+      "sign_x_meters": 25.315,
+      "sign_y_meters": 37.881,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1205",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1205",
+      "node_id": "jw-n-door-1205",
+      "sign_text": "1205",
+      "normalized_sign_text": "1205",
+      "scan_x_meters": 28.212,
+      "scan_y_meters": 36.981,
+      "sign_x_meters": 28.212,
+      "sign_y_meters": 37.881,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1203",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1203",
+      "node_id": "jw-n-door-1203",
+      "sign_text": "1203",
+      "normalized_sign_text": "1203",
+      "scan_x_meters": 31.262,
+      "scan_y_meters": 36.981,
+      "sign_x_meters": 31.262,
+      "sign_y_meters": 37.881,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1201",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1201",
+      "node_id": "jw-n-door-1201",
+      "sign_text": "1201",
+      "normalized_sign_text": "1201",
+      "scan_x_meters": 35.075,
+      "scan_y_meters": 36.981,
+      "sign_x_meters": 35.075,
+      "sign_y_meters": 37.881,
       "expected_heading_radians": 1.570796,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
@@ -523,25 +1701,29 @@
       "id": "jw-c-1206",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1206",
-      "node_id": "jw-n-d1206",
+      "node_id": "jw-n-door-1206",
       "sign_text": "1206",
       "normalized_sign_text": "1206",
       "scan_x_meters": 28.594,
       "scan_y_meters": 36.981,
+      "sign_x_meters": 28.594,
+      "sign_y_meters": 36.081,
       "expected_heading_radians": -1.570796,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
     },
     {
-      "id": "jw-c-1201",
+      "id": "jw-c-1197",
       "floor_id": "jw-floor-1",
-      "room_id": "jw-r-1201",
-      "node_id": "jw-n-d1201",
-      "sign_text": "1201",
-      "normalized_sign_text": "1201",
-      "scan_x_meters": 35.075,
+      "room_id": "jw-r-1197",
+      "node_id": "jw-n-door-1197",
+      "sign_text": "1197",
+      "normalized_sign_text": "1197",
+      "scan_x_meters": 40.565,
       "scan_y_meters": 36.981,
-      "expected_heading_radians": 1.570796,
+      "sign_x_meters": 40.565,
+      "sign_y_meters": 36.081,
+      "expected_heading_radians": -1.570796,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
     },
@@ -549,11 +1731,13 @@
       "id": "jw-c-1101",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1101",
-      "node_id": "jw-n-d1101",
+      "node_id": "jw-n-door-1101",
       "sign_text": "1101",
       "normalized_sign_text": "1101",
-      "scan_x_meters": 40.184,
+      "scan_x_meters": 40.336,
       "scan_y_meters": 36.981,
+      "sign_x_meters": 40.336,
+      "sign_y_meters": 37.881,
       "expected_heading_radians": 1.570796,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
@@ -562,12 +1746,44 @@
       "id": "jw-c-1111",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1111",
-      "node_id": "jw-n-d1111",
+      "node_id": "jw-n-door-1111",
       "sign_text": "1111",
       "normalized_sign_text": "1111",
-      "scan_x_meters": 48.038,
+      "scan_x_meters": 48.19,
       "scan_y_meters": 36.981,
+      "sign_x_meters": 48.19,
+      "sign_y_meters": 37.881,
       "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1112",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1112",
+      "node_id": "jw-n-door-1112",
+      "sign_text": "1112",
+      "normalized_sign_text": "1112",
+      "scan_x_meters": 51.087,
+      "scan_y_meters": 36.981,
+      "sign_x_meters": 51.087,
+      "sign_y_meters": 36.081,
+      "expected_heading_radians": -1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1199",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1199",
+      "node_id": "jw-n-e1199",
+      "sign_text": "1199",
+      "normalized_sign_text": "1199",
+      "scan_x_meters": 56.044,
+      "scan_y_meters": 42.319,
+      "sign_x_meters": 56.005,
+      "sign_y_meters": 43.218,
+      "expected_heading_radians": 1.613627,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
     },
@@ -575,12 +1791,44 @@
       "id": "jw-c-1117",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1117",
-      "node_id": "jw-n-d1117",
+      "node_id": "jw-n-door-1117",
       "sign_text": "1117",
       "normalized_sign_text": "1117",
-      "scan_x_meters": 58.331,
-      "scan_y_meters": 34.312,
+      "scan_x_meters": 56.173,
+      "scan_y_meters": 39.296,
+      "sign_x_meters": 57.072,
+      "sign_y_meters": 39.335,
+      "expected_heading_radians": 0.042831,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1127",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1127",
+      "node_id": "jw-n-c1192",
+      "sign_text": "1127",
+      "normalized_sign_text": "1127",
+      "scan_x_meters": 63.669,
+      "scan_y_meters": 19.672,
+      "sign_x_meters": 64.569,
+      "sign_y_meters": 19.672,
       "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1134",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1134",
+      "node_id": "jw-n-door-1134",
+      "sign_text": "1134",
+      "normalized_sign_text": "1134",
+      "scan_x_meters": 63.669,
+      "scan_y_meters": 12.581,
+      "sign_x_meters": 62.769,
+      "sign_y_meters": 12.581,
+      "expected_heading_radians": -3.141593,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
     },
@@ -588,11 +1836,13 @@
       "id": "jw-c-1131",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1131",
-      "node_id": "jw-n-d1131",
+      "node_id": "jw-n-door-1131",
       "sign_text": "1131",
       "normalized_sign_text": "1131",
       "scan_x_meters": 63.669,
       "scan_y_meters": 16.012,
+      "sign_x_meters": 64.569,
+      "sign_y_meters": 16.012,
       "expected_heading_radians": 0.0,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
@@ -601,11 +1851,13 @@
       "id": "jw-c-1133",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1133",
-      "node_id": "jw-n-d1133",
+      "node_id": "jw-n-door-1133",
       "sign_text": "1133",
       "normalized_sign_text": "1133",
       "scan_x_meters": 63.669,
       "scan_y_meters": 13.954,
+      "sign_x_meters": 64.569,
+      "sign_y_meters": 13.954,
       "expected_heading_radians": 0.0,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
@@ -614,11 +1866,13 @@
       "id": "jw-c-1135",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1135",
-      "node_id": "jw-n-d1135",
+      "node_id": "jw-n-door-1135",
       "sign_text": "1135",
       "normalized_sign_text": "1135",
       "scan_x_meters": 63.669,
-      "scan_y_meters": 11.285,
+      "scan_y_meters": 11.438,
+      "sign_x_meters": 64.569,
+      "sign_y_meters": 11.438,
       "expected_heading_radians": 0.0,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
@@ -627,11 +1881,13 @@
       "id": "jw-c-1137",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1137",
-      "node_id": "jw-n-d1137",
+      "node_id": "jw-n-door-1137",
       "sign_text": "1137",
       "normalized_sign_text": "1137",
       "scan_x_meters": 63.669,
       "scan_y_meters": 8.769,
+      "sign_x_meters": 64.569,
+      "sign_y_meters": 8.769,
       "expected_heading_radians": 0.0,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
@@ -640,11 +1896,13 @@
       "id": "jw-c-1139",
       "floor_id": "jw-floor-1",
       "room_id": "jw-r-1139",
-      "node_id": "jw-n-d1139",
+      "node_id": "jw-n-s_end",
       "sign_text": "1139",
       "normalized_sign_text": "1139",
       "scan_x_meters": 63.669,
-      "scan_y_meters": 5.337,
+      "scan_y_meters": 4.956,
+      "sign_x_meters": 64.569,
+      "sign_y_meters": 4.956,
       "expected_heading_radians": 0.0,
       "recommended_scan_distance_meters": 1.5,
       "is_active": true
