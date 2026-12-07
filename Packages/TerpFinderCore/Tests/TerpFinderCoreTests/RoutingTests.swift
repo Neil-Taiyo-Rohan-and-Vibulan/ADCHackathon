@@ -124,6 +124,7 @@ final class RoutingTests: XCTestCase {
             if j < 39 { es.append(NavigationEdge(id: "v\(i)-\(j)", fromNodeId: "\(i)-\(j)", toNodeId: "\(i)-\(j+1)", weightMeters: 3)) }
         } }
         let g = NavigationGraph(nodes: ns, edges: es)
+        _ = try g.shortestRoute(from: .node("0-0"), to: "39-39") // warm-up (cold simulators are slow)
         let t0 = Date()
         let r = try g.shortestRoute(from: .node("0-0"), to: "39-39")
         XCTAssertLessThan(Date().timeIntervalSince(t0), 0.1)
