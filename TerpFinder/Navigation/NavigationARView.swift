@@ -24,7 +24,7 @@ struct NavigationARView: View {
             } else {
                 NavigationARContainer(session: session).ignoresSafeArea()
                 if session.phase == .navigating {
-                    navigatingOverlay
+                    arrowScreen
                 } else {
                     overlay
                 }
@@ -99,51 +99,41 @@ struct NavigationARView: View {
         }
     }
 
-    private var navigatingOverlay: some View {
-        VStack(spacing: 10) {
-            findMyPanel
-            if let rc = session.checkpointPrompt, !session.trackingLimited {
-                Label("Glance at room \(rc.checkpoint.signText)'s sign on your \(rc.onLeft ? "left" : "right")",
-                      systemImage: rc.onLeft ? "arrow.turn.up.left" : "arrow.turn.up.right")
-                    .font(.subheadline.bold())
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(.regularMaterial, in: Capsule())
-            }
+    /// Navigation: opaque Find My-style arrow on its own (the camera is only used to scan signs).
+    private var arrowScreen: some View {
+        VStack(spacing: 16) {
+            Text(session.destinationTitle).font(.headline).multilineTextAlignment(.center)
             if let toast = session.toast {
                 Text(toast).font(.subheadline.bold()).padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(.regularMaterial, in: Capsule())
+                    .background(Color(.secondarySystemBackground), in: Capsule())
                     .accessibilityElement(children: .combine)
             }
             Spacer()
-            navButtons
-        }
-        .padding()
-    }
-
-    private var findMyPanel: some View {
-        VStack(spacing: 6) {
-            Text(session.destinationTitle).font(.headline).multilineTextAlignment(.center)
             Image(systemName: "arrow.up")
-                .font(.system(size: 90, weight: .bold))
+                .font(.system(size: 200, weight: .bold))
                 .foregroundStyle(session.trackingLimited ? Color.gray : (session.isFacingTarget ? Color.green : Color.terpRed))
                 .rotationEffect(.radians(-session.displayedBearing))
                 .accessibilityHidden(true)
             if session.trackingLimited {
                 Text("Tracking limited — move slowly").font(.title3.bold()).foregroundStyle(.orange)
             } else {
-                Text("\(session.remainingMeters) m").font(.system(size: 40, weight: .bold, design: .rounded))
-                Text(session.maneuverText).font(.title3.bold()).multilineTextAlignment(.center)
+                Text("\(session.remainingMeters) m").font(.system(size: 64, weight: .bold, design: .rounded))
+                Text(session.maneuverText).font(.title2.bold()).multilineTextAlignment(.center)
             }
             badge
             walkBanner.multilineTextAlignment(.center)
             if session.offRoute && !session.trackingLimited {
                 Text("You may be off route — rescan a sign").font(.subheadline.bold()).foregroundStyle(.red)
             }
-            Text("Hold your phone in front of you").font(.caption2).foregroundStyle(.secondary)
+            Text("Hold your phone flat in front of you").font(.footnote).foregroundStyle(.secondary)
+            Spacer()
+            Text(session.debugText).font(.caption2.monospaced()).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            navButtons
         }
-        .frame(maxWidth: .infinity)
-        .padding(12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemBackground).ignoresSafeArea())
     }
 
     private var navButtons: some View {

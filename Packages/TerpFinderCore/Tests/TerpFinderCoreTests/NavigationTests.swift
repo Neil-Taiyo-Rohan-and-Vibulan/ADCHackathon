@@ -206,3 +206,46 @@ final class AdaptiveNavigationTests: XCTestCase {
         XCTAssertFalse(rc.contains { $0.checkpoint.id == "syn-c-s120" }) // destination excluded
     }
 }
+
+final class HallwaySnapTests: XCTestCase {
+    func testSnapFixesRotationErrorFromWalkingAlongAHallway() throws {
+        let ds = try DatasetCodec.syntheticFixture()
+        let graph = NavigationGraph(dataset: ds, floorId: ds.floors[0].id)
+        let c = ds.checkpoints.first { $0.id == "syn-c-s101" }!
+        let truth = RigidTransform2D(theta: 1.0, translation: Vec2(3, 4))
+        // Calibration 35 degrees off, anchored correctly at the sign.
+        let badTheta = 1.0 - 35 * Double.pi / 180
+        var cal = Calibration(transform: RigidTransform2D(theta: badTheta, translation: truth.apply(c.signPosition) - c.signPosition.rotated(by: badTheta)),
+                              checkpointId: c.id, arSessionId: UUID(), timestamp: Date())
+        // User walks 4 m east along the corridor (map (10,0) -> (14,0)).
+        let (fixed, corr) = try XCTUnwrap(cal.snappedToHallway(arStart: truth.apply(Vec2(10, 0)), arEnd: truth.apply(Vec2(14, 0)), graph: graph))
+        XCTAssertEqual(corr, -35 * .pi / 180, accuracy: 1e-6)
+        XCTAssertEqual(fixed.transform.theta, 1.0, accuracy: 1e-6)
+        cal = fixed
+        // A later straight walk along the same hallway needs no correction.
+        let again = try XCTUnwrap(cal.snappedToHallway(arStart: truth.apply(Vec2(14, 0)), arEnd: truth.apply(Vec2(17, 0)), graph: graph))
+        XCTAssertEqual(again.correction, 0, accuracy: 1e-6)
+    }
+
+    func testSnapPivotingAtSignAlsoFixesPosition() throws {
+        let ds = try DatasetCodec.syntheticFixture()
+        let graph = NavigationGraph(dataset: ds, floorId: ds.floors[0].id)
+        let c = ds.checkpoints.first { $0.id == "syn-c-s101" }!
+        let truth = RigidTransform2D(theta: 0.3, translation: Vec2(-2, 5))
+        let badTheta = 0.3 + 25 * Double.pi / 180
+        let cal = Calibration(transform: RigidTransform2D(theta: badTheta, translation: truth.apply(c.signPosition) - c.signPosition.rotated(by: badTheta)),
+                              checkpointId: c.id, arSessionId: UUID(), timestamp: Date())
+        let end = truth.apply(Vec2(14, 0))
+        let (fixed, _) = try XCTUnwrap(cal.snappedToHallway(arStart: truth.apply(Vec2(10, 0)), arEnd: end, graph: graph, pivotMap: c.signPosition))
+        XCTAssertEqual(fixed.toMap(end).distance(to: Vec2(14, 0)), 0, accuracy: 1e-6)
+    }
+
+    func testNoSnapForShortWalksOrHugeErrors() throws {
+        let ds = try DatasetCodec.syntheticFixture()
+        let graph = NavigationGraph(dataset: ds, floorId: ds.floors[0].id)
+        let cal = Calibration(transform: .identity, checkpointId: "x", arSessionId: UUID(), timestamp: Date())
+        XCTAssertNil(cal.snappedToHallway(arStart: Vec2(10, 0), arEnd: Vec2(11, 0), graph: graph))
+        // Walking diagonally (45+ degrees off every hallway) must not snap.
+        XCTAssertNil(cal.snappedToHallway(arStart: Vec2(10, 0), arEnd: Vec2(12.2, 2.2), graph: graph, maxCorrection: .pi / 6))
+    }
+}

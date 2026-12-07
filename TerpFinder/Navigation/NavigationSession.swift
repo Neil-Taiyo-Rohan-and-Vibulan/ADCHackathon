@@ -34,8 +34,8 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     @Published private(set) var calibrationMethod: CalibrationMethod = .wall
     @Published private(set) var findingWall = false
     @Published private(set) var toast: String?
-    /// Active "glance at this sign" prompt (nil when none).
-    @Published private(set) var checkpointPrompt: RouteCheckpoint?
+    /// Short diagnostic line for field testing (calibration source and self-corrections).
+    @Published private(set) var debugText = ""
     /// Latest OCR text while scanning, and a room-number-like token that matches no checkpoint.
     @Published private(set) var lastOCRText = ""
     @Published private(set) var unknownRoomToken: String?
@@ -60,8 +60,11 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     private var turnDetector = TurnDetector()
     /// Most recent trusted map/AR correspondence (sign or snapped turn).
     private var anchor: (map: Vec2, ar: Vec2)?
-    private var routeCheckpoints: [RouteCheckpoint] = []
-    private var usedCheckpointIds: Set<EntityID> = []
+    private lazy var graph = NavigationGraph(dataset: dataset, floorId: destination.floorId)
+    private var snapCount = 0
+    /// Phone pointing direction in map terms (plan "north" = up on the floor plan).
+    private var userMapHeading = 0.0
+    private var lastSnapDegrees = 0.0
 
     private struct WallAttempt { let checkpoint: Checkpoint; let since: Date }
     private var wallAttempt: WallAttempt?
@@ -76,8 +79,6 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     private var ocrInFlight = false
     private var lastOCR = Date.distantPast
     private let scanOCRInterval: TimeInterval = 1.0 / 3.0
-    private let navOCRInterval: TimeInterval = 1.0
-    private let promptOCRInterval: TimeInterval = 1.0 / 3.0
     private let ocrQueue = DispatchQueue(label: "terpfinder.nav.ocr", qos: .userInitiated)
 
     private var lastNavUpdate = Date.distantPast
@@ -190,6 +191,11 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
             guard abs(n.y) < 0.35 else { continue }
             if simd_dot(n, camPos - hit) < 0 { n = -n }
             let heading = ARProjection.horizontal(worldX: Double(n.x), worldZ: Double(n.z)).heading
+            // The user is looking at the sign, so its wall must face the camera. A wall seen edge-on
+            // (> 55 degrees off) is the wrong surface or a bad normal: skip it rather than mis-rotate.
+            let f = -t.columns.2
+            if let camHeading = ARProjection.horizontalHeading(forwardX: Double(f.x), forwardY: Double(f.y), forwardZ: Double(f.z)),
+               abs(normalizeAngle(heading + .pi - camHeading)) > 55 * .pi / 180 { continue }
             let signAR = ARProjection.horizontal(worldX: Double(hit.x), worldZ: Double(hit.z))
             guard heading.isFinite, signAR.isFinite else { continue }
             return (signAR, heading)
@@ -202,7 +208,6 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         do {
             let cal = try Calibration.fromWall(cp, signARPosition: hit.signAR, wallNormalARHeading: hit.normalHeading,
                                                arSessionId: sessionId, scale: calibration?.scale ?? 1)
-            usedCheckpointIds = []
             try startNavigation(cp, cal, method: .wall)
             anchor = (cp.signPosition, hit.signAR)
             lastSign = (cp, hit.signAR, sessionId)
@@ -223,9 +228,8 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         }
         do {
             let cal = try Calibration.fromCheckpoint(cp, cameraARPosition: position, cameraARHeading: heading, arSessionId: sessionId)
-            usedCheckpointIds = []
             try startNavigation(cp, cal, method: .walkPending)
-            walkStart = position; walkLast = position; walkPath = 0
+            anchor = (cp.scanPosition, position)
         } catch { routeFailed(error) }
     }
 
@@ -233,8 +237,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         let r = try NavigationPlanner.route(in: dataset, from: cp, to: destination)
         calibration = cal
         route = r
-        routeCheckpoints = RouteCheckpoints.along(r, checkpoints: dataset.activeCheckpoints(floorId: destination.floorId))
-        checkpointPrompt = nil
+        snapCount = 0; lastSnapDegrees = 0
         anchor = nil
         turnDetector.reset()
         calibrationMethod = method
@@ -253,7 +256,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     }
 
     private func routeFailed(_ error: Error) {
-        calibration = nil; route = nil; routeCheckpoints = []; checkpointPrompt = nil
+        calibration = nil; route = nil
         beginScanning()
         message = "Couldn't plan a route from that sign (\(error)). Try another sign."
     }
@@ -267,48 +270,31 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         }
     }
 
-    /// Automatic re-check when OCR confirms a different sign while navigating.
-    private func recheck(at cp: Checkpoint) {
-        tracker.reset()
-        guard let frame = arView?.session.currentFrame, case .normal = frame.camera.trackingState,
-              let hit = wallHit(cameraTransform: frame.camera.transform) else { return }
-        let cal: Calibration
-        do {
-            if let last = lastSign, last.sessionId == sessionId, last.signAR.distance(to: hit.signAR) >= 3,
-               let two = try? Calibration.fromTwoSigns(first: (last.checkpoint, last.signAR), second: (cp, hit.signAR), arSessionId: sessionId) {
-                cal = two
-            } else {
-                cal = try Calibration.fromWall(cp, signARPosition: hit.signAR, wallNormalARHeading: hit.normalHeading,
-                                               arSessionId: sessionId, scale: calibration?.scale ?? 1)
-            }
-            try startNavigation(cp, cal, method: .wall)
-        } catch { return }
-        lastSign = (cp, hit.signAR, sessionId)
-        anchor = (cp.signPosition, hit.signAR)
-        usedCheckpointIds.insert(cp.id)
-        checkpointPrompt = nil
-        if phase == .navigating { showToast("Position updated from sign \(cp.signText)") }
-    }
-
-    private func updateWalk(camH: Vec2, route: NavigationRoute, cal: Calibration, segment: Int) {
-        guard calibrationMethod == .walkPending, let start = walkStart else { return }
+    /// Self-correction: every straight walk of >= 3 m must run along a hallway, so snap the map
+    /// rotation to the nearest hallway direction (pivoting at the last trusted sign/turn). Runs all the
+    /// time, so small heading errors from the sign calibration or AR drift are removed as you walk.
+    private func updateWalk(camH: Vec2, cal: Calibration) {
+        guard let start = walkStart else { walkStart = camH; walkLast = camH; walkPath = 0; return }
         if let last = walkLast { walkPath += camH.distance(to: last) }
         walkLast = camH
         let disp = camH.distance(to: start)
-        guard disp >= 3, walkPath > 0, disp / walkPath > 0.85 else { return }
-        let pts = route.positions
-        guard segment + 1 < pts.count, let cp = checkpoints.first(where: { $0.id == cal.checkpointId }) else { return }
-        let dir = (pts[segment + 1] - pts[segment]).heading
-        if let refined = cal.refinedByWalk(arStart: start, arEnd: camH, mapDirection: dir, pivotMap: cp.signPosition) {
-            calibration = refined
-            calibrationMethod = .walkAligned
-            walkStart = nil; walkLast = nil; walkPath = 0
-            lastArrowAlong = nil; lastArrowCount = -1
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-            showToast("Direction aligned")
-        } else {
-            walkStart = camH; walkLast = camH; walkPath = 0
+        if walkPath > 1, disp / walkPath < 0.9 {          // not straight (turning, wandering): restart
+            walkStart = camH; walkLast = camH; walkPath = 0; return
         }
+        guard disp >= 3 else { return }
+        if let (fixed, corr) = cal.snappedToHallway(arStart: start, arEnd: camH, graph: graph, pivotMap: anchor?.map,
+                                                   minDistance: 3, maxCorrection: 40 * .pi / 180) {
+            calibration = fixed
+            snapCount += 1
+            lastSnapDegrees = corr * 180 / .pi
+            lastArrowAlong = nil; lastArrowCount = -1
+            if calibrationMethod == .walkPending || abs(lastSnapDegrees) > 10 {
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                showToast("Direction aligned to hallway")
+            }
+            calibrationMethod = .walkAligned
+        }
+        walkStart = camH; walkLast = camH; walkPath = 0   // slide the window either way
     }
 
     // MARK: ARSessionDelegate (delegateQueue is nil: main queue)
@@ -404,7 +390,6 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             showToast("Turn detected — directions updated")
         }
-        updatePrompt(along: progress.alongRouteMeters)
 
         if ArrivalPolicy.hasArrived(progress) {
             phase = .arrived
@@ -412,9 +397,10 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
             return
         }
 
-        updateWalk(camH: camH, route: route, cal: cal, segment: progress.segmentIndex)
+        updateWalk(camH: camH, cal: cal)
         let cal2 = calibration ?? cal
-        updateGuidance(route: route, progress: progress, cal: cal2, transform: transform, screenUp: screenUp, mapPos: mapPos)
+        let mapPos2 = cal2.toMap(camH)
+        updateGuidance(route: route, progress: progress, cal: cal2, transform: transform, screenUp: screenUp, mapPos: mapPos2)
 
         maneuverText = Self.describe(progress.nextManeuver, distance: progress.distanceToNextManeuverMeters)
         remainingText = String(format: "%.0f m remaining", progress.remainingMeters)
@@ -427,19 +413,10 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
             offRouteSince = nil; offRoute = false
         }
 
-        let placements = ArrowLayout.arrows(route: route, alongMeters: progress.alongRouteMeters)
-        updateArrows(placements, along: progress.alongRouteMeters, calibration: cal2, camY: transform.columns.3.y, floorY: floorY)
-    }
-
-    private func updatePrompt(along: Double) {
-        for rc in routeCheckpoints where !usedCheckpointIds.contains(rc.checkpoint.id) && along > rc.alongMeters + 4 {
-            usedCheckpointIds.insert(rc.checkpoint.id)
-            if checkpointPrompt?.checkpoint.id == rc.checkpoint.id { checkpointPrompt = nil }
-        }
-        if checkpointPrompt != nil { return }
-        checkpointPrompt = routeCheckpoints.first {
-            !usedCheckpointIds.contains($0.checkpoint.id) && along >= $0.alongMeters - 6 && along <= $0.alongMeters + 2
-        }
+        let method = calibrationMethod == .wall ? "sign wall" : (calibrationMethod == .walkPending ? "camera (walk to align)" : "hallway-aligned")
+        let compass = ["E", "NE", "N", "NW", "W", "SW", "S", "SE"]
+        let facing = compass[Int((((userMapHeading + 2 * .pi).truncatingRemainder(dividingBy: 2 * .pi)) / (.pi / 4)).rounded()) % 8]
+        debugText = String(format: "%@ · snaps %d (last %+.0f°) · scale %.2f · plan-facing %@", method, snapCount, lastSnapDegrees, cal2.scale, facing)
     }
 
     private func updateGuidance(route: NavigationRoute, progress: RouteProgress, cal: Calibration,
@@ -448,6 +425,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         guard let pointing = ARProjection.pointingHeading(forward: (Double(f.x), Double(f.y), Double(f.z)),
                                                           screenUp: (Double(u.x), Double(u.y), Double(u.z))) else { return }
         let heading = cal.transform.mapHeading(fromAR: pointing)
+        userMapHeading = heading
         guard let g = Guidance.compute(route: route, progress: progress, userMapPosition: mapPos, userMapHeading: heading) else { return }
         targetBearing = g.relativeBearing
         displayedBearing = normalizeAngle(displayedBearing + normalizeAngle(targetBearing - displayedBearing) * 0.25)
@@ -478,7 +456,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         lastArrowAlong = nil; lastArrowCount = -1
         tracker.reset()
         turnDetector.reset(); anchor = nil
-        routeCheckpoints = []; checkpointPrompt = nil; usedCheckpointIds = []
+        debugText = ""
         maneuverText = ""; remainingText = ""
         setArrowsVisible(false)
     }
@@ -486,8 +464,8 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     // MARK: OCR (~3 fps, one request in flight, central ROI, portrait orientation)
 
     private func maybeRunOCR(_ buffer: CVPixelBuffer) {
-        guard phase == .scanning || phase == .navigating, !cameraDenied, !ocrInFlight,
-              Date().timeIntervalSince(lastOCR) >= (phase == .scanning ? scanOCRInterval : (checkpointPrompt != nil ? promptOCRInterval : navOCRInterval)) else { return }
+        guard phase == .scanning, !cameraDenied, !ocrInFlight,
+              Date().timeIntervalSince(lastOCR) >= scanOCRInterval else { return }
         ocrInFlight = true; lastOCR = Date()
         let sid = sessionId, attempt = scanAttemptId
         ocrQueue.async {
@@ -507,17 +485,12 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
 
     private func ocrFinished(_ strings: [String], sessionId sid: UUID, attempt: UUID) {
         ocrInFlight = false
-        guard sid == sessionId, attempt == scanAttemptId, phase == .scanning || phase == .navigating else { return } // stale
+        guard sid == sessionId, attempt == scanAttemptId, phase == .scanning else { return } // stale
         let ids = Array(Set(strings.flatMap { SignText.candidates(observed: $0, checkpoints: checkpoints).map(\.id) }))
-        if phase == .scanning {
-            lastOCRText = strings.joined(separator: " ")
-            unknownRoomToken = ids.isEmpty ? Self.roomToken(in: strings, knownSigns: checkpoints.map(\.signText)) : nil
-        }
+        lastOCRText = strings.joined(separator: " ")
+        unknownRoomToken = ids.isEmpty ? Self.roomToken(in: strings, knownSigns: checkpoints.map(\.signText)) : nil
         switch tracker.add(candidateIds: ids, at: Date()) {
         case .pending: break
-        case .confirmed(let id) where phase == .navigating:
-            if id != calibration?.checkpointId, let cp = checkpoints.first(where: { $0.id == id }) { recheck(at: cp) }
-        case .ambiguous where phase == .navigating: break
         case .confirmed(let id):
             if let cp = checkpoints.first(where: { $0.id == id }) { chooseCheckpoint(cp) }
         case .ambiguous(let ids):

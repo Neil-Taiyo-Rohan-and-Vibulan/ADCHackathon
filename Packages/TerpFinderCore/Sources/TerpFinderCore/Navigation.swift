@@ -326,3 +326,43 @@ public enum RouteCheckpoints {
         return out
     }
 }
+
+// MARK: - Hallway self-correction
+
+public enum HallwaySnap {
+    /// Directions (both ways) of hallway edges within `radius` of `mapPosition`.
+    public static func hallwayHeadings(near mapPosition: Vec2, graph: NavigationGraph, radius: Double = 4) -> [Double] {
+        var out: [Double] = []
+        for e in graph.edges.values {
+            guard let a = graph.position(of: e.fromNodeId), let b = graph.position(of: e.toNodeId) else { continue }
+            let ab = b - a, l2 = ab.dot(ab)
+            guard l2 > 0.25 else { continue }   // ignore tiny door-to-door links
+            let t = min(1, max(0, (mapPosition - a).dot(ab) / l2))
+            guard mapPosition.distance(to: a + ab * t) <= radius else { continue }
+            out.append(ab.heading); out.append(normalizeAngle(ab.heading + .pi))
+        }
+        return out
+    }
+}
+
+public extension Calibration {
+    /// Self-correction while walking: hallways are straight, so a straight walk must run along one.
+    /// Picks the nearby hallway direction closest to the (mis)calibrated walk direction, and if it is within
+    /// `maxCorrection`, rotates the map so they agree exactly, pivoting about the walk's end point (where the
+    /// user is now) unless `pivotMap` (a trusted point such as the last sign) is given, which also fixes the
+    /// position drift the rotation error caused. Returns nil if no hallway qualifies.
+    func snappedToHallway(arStart: Vec2, arEnd: Vec2, graph: NavigationGraph, pivotMap: Vec2? = nil,
+                          minDistance: Double = 2.5, maxCorrection: Double = .pi / 4) -> (Calibration, correction: Double)? {
+        let d = arEnd - arStart
+        guard d.length >= minDistance else { return nil }
+        let walkedMap = transform.mapHeading(fromAR: d.heading)
+        let here = toMap(arEnd)
+        let candidates = HallwaySnap.hallwayHeadings(near: here, graph: graph)
+        guard let best = candidates.min(by: { abs(normalizeAngle($0 - walkedMap)) < abs(normalizeAngle($1 - walkedMap)) }) else { return nil }
+        let correction = normalizeAngle(best - walkedMap)
+        guard abs(correction) <= maxCorrection else { return nil }
+        guard let fixed = refinedByWalk(arStart: arStart, arEnd: arEnd, mapDirection: best, pivotMap: pivotMap ?? here,
+                                        minDistance: minDistance, maxCorrection: maxCorrection) else { return nil }
+        return (fixed, correction)
+    }
+}
