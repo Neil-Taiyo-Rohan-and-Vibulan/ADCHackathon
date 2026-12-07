@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A card that expands inline into a search field plus a scrollable list of choices.
+/// A card that opens a searchable picker sheet (native List + .searchable).
+/// Uses a sheet rather than an inline list: the nested ScrollView version broke taps on device.
 struct SearchableSelectionCard<Item: Identifiable, Footer: View>: View {
     let title: String
     let systemImage: String
@@ -13,30 +14,19 @@ struct SearchableSelectionCard<Item: Identifiable, Footer: View>: View {
     var isEnabled: Bool = true
     @ViewBuilder var footer: () -> Footer
 
-    @State private var expanded = false
-    @State private var query = ""
-    @FocusState private var searchFocused: Bool
+    @State private var showingPicker = false
 
     private var selectedItem: Item? { items.first { $0.id == selection } }
 
-    private var filtered: [Item] {
-        let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return items }
-        return items.filter { searchText($0).localizedCaseInsensitiveContains(q) }
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             Button {
-                guard isEnabled else { return }
-                withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
-                query = ""
-                searchFocused = expanded
+                showingPicker = true
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: systemImage)
                         .font(.title3)
-                        .foregroundStyle(isEnabled ? Color.accentColor : .secondary)
+                        .foregroundStyle(isEnabled ? Color.terpRed : .secondary)
                         .frame(width: 28)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
@@ -50,67 +40,76 @@ struct SearchableSelectionCard<Item: Identifiable, Footer: View>: View {
                     Image(systemName: "chevron.down")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
-                        .rotationEffect(.degrees(expanded ? 180 : 0))
                         .accessibilityHidden(true)
                 }
+                .padding(16)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(!isEnabled)
-            .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(title), \(selectedItem.map(label) ?? (isEnabled ? "none selected" : disabledHint))")
-            .accessibilityHint(isEnabled ? (expanded ? "Collapses the list" : "Expands the list") : "Unavailable")
+            .accessibilityHint(isEnabled ? "Opens a searchable list" : "Unavailable")
 
-            if expanded && isEnabled {
-                HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-                    TextField("Search", text: $query)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .focused($searchFocused)
-                        .accessibilityLabel("Search \(title)")
-                }
-                .padding(10)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
-
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        if filtered.isEmpty {
-                            Text("No matches").foregroundStyle(.secondary).padding(.vertical, 12)
-                        }
-                        ForEach(filtered) { item in
-                            Button {
-                                selection = item.id
-                                query = ""
-                                searchFocused = false
-                                withAnimation(.easeInOut(duration: 0.2)) { expanded = false }
-                            } label: {
-                                HStack {
-                                    Text(label(item)).multilineTextAlignment(.leading)
-                                    Spacer()
-                                    if item.id == selection {
-                                        Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
-                                    }
-                                }
-                                .padding(.vertical, 10)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(item.id == selection ? .isSelected : [])
-                            Divider()
-                        }
-                    }
-                }
-                .frame(maxHeight: 300)
-            }
-
-            footer()
+            footer().padding(.horizontal, 16).padding(.bottom, 12)
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(.separator), lineWidth: 1))
+        .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
         .opacity(isEnabled ? 1 : 0.5)
+        .sheet(isPresented: $showingPicker) {
+            PickerSheet(title: title, items: items, selection: $selection, label: label, searchText: searchText)
+        }
+    }
+}
+
+private struct PickerSheet<Item: Identifiable>: View {
+    let title: String
+    let items: [Item]
+    @Binding var selection: Item.ID?
+    let label: (Item) -> String
+    let searchText: (Item) -> String
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+
+    private var filtered: [Item] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return items }
+        return items.filter { searchText($0).localizedCaseInsensitiveContains(q) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(filtered) { item in
+                    Button {
+                        selection = item.id
+                        dismiss()
+                    } label: {
+                        HStack {
+                            Text(label(item)).foregroundStyle(.primary)
+                            Spacer()
+                            if item.id == selection {
+                                Image(systemName: "checkmark").foregroundStyle(Color.terpRed)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .accessibilityAddTraits(item.id == selection ? .isSelected : [])
+                }
+            }
+            .overlay {
+                if filtered.isEmpty { ContentUnavailableView.search(text: query) }
+            }
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search")
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 
