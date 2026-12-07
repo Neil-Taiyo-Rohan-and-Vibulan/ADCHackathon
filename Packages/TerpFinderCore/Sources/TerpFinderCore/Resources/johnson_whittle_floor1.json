@@ -1,0 +1,656 @@
+{
+  "schema_version": 1,
+  "is_synthetic": false,
+  "notice": "DRAFT: positions read from a reference-only plan, scale ESTIMATED (plan is not to scale). Unverified; check directions against what you see.",
+  "release": {
+    "id": "jw-draft-1",
+    "building_id": "jw",
+    "version": 1,
+    "manifest_path": "local/jw/1/manifest.json",
+    "checksum": null,
+    "publication_status": "draft",
+    "created_at": "2026-12-06T00:00:00Z",
+    "published_at": null
+  },
+  "building": {
+    "id": "jw",
+    "campus_code": "435",
+    "name": "Johnson-Whittle Hall"
+  },
+  "floors": [
+    {
+      "id": "jw-floor-1",
+      "building_id": "jw",
+      "floor_number": 1,
+      "display_name": "First Floor",
+      "floor_plan_path": "local/jw_floor1.png",
+      "image_width_px": 2000,
+      "image_height_px": 1545,
+      "meters_per_pixel": 0.07625,
+      "origin_x_px": 530.0,
+      "origin_y_px": 1320.0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "jw-n-ww_n",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 84.256,
+      "node_type": "corner"
+    },
+    {
+      "id": "jw-n-ww_s",
+      "floor_id": "jw-floor-1",
+      "x_meters": 7.244,
+      "y_meters": 36.981,
+      "node_type": "corner"
+    },
+    {
+      "id": "jw-n-d1220",
+      "floor_id": "jw-floor-1",
+      "x_meters": 3.66,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-d1207",
+      "floor_id": "jw-floor-1",
+      "x_meters": 25.544,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-d1206",
+      "floor_id": "jw-floor-1",
+      "x_meters": 28.594,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-d1201",
+      "floor_id": "jw-floor-1",
+      "x_meters": 35.075,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-x1194",
+      "floor_id": "jw-floor-1",
+      "x_meters": 38.125,
+      "y_meters": 36.981,
+      "node_type": "intersection"
+    },
+    {
+      "id": "jw-n-d1101",
+      "floor_id": "jw-floor-1",
+      "x_meters": 40.184,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-d1111",
+      "floor_id": "jw-floor-1",
+      "x_meters": 48.038,
+      "y_meters": 36.981,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-lobby",
+      "floor_id": "jw-floor-1",
+      "x_meters": 56.273,
+      "y_meters": 36.981,
+      "node_type": "intersection"
+    },
+    {
+      "id": "jw-n-e1199",
+      "floor_id": "jw-floor-1",
+      "x_meters": 56.044,
+      "y_meters": 42.319,
+      "node_type": "entrance"
+    },
+    {
+      "id": "jw-n-d1117",
+      "floor_id": "jw-floor-1",
+      "x_meters": 58.331,
+      "y_meters": 34.312,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-c1193",
+      "floor_id": "jw-floor-1",
+      "x_meters": 57.569,
+      "y_meters": 28.212,
+      "node_type": "hallway"
+    },
+    {
+      "id": "jw-n-c1192n",
+      "floor_id": "jw-floor-1",
+      "x_meters": 57.569,
+      "y_meters": 19.672,
+      "node_type": "corner"
+    },
+    {
+      "id": "jw-n-c1192",
+      "floor_id": "jw-floor-1",
+      "x_meters": 63.669,
+      "y_meters": 19.672,
+      "node_type": "corner"
+    },
+    {
+      "id": "jw-n-d1131",
+      "floor_id": "jw-floor-1",
+      "x_meters": 63.669,
+      "y_meters": 16.012,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-d1133",
+      "floor_id": "jw-floor-1",
+      "x_meters": 63.669,
+      "y_meters": 13.954,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-d1135",
+      "floor_id": "jw-floor-1",
+      "x_meters": 63.669,
+      "y_meters": 11.285,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-d1137",
+      "floor_id": "jw-floor-1",
+      "x_meters": 63.669,
+      "y_meters": 8.769,
+      "node_type": "doorway"
+    },
+    {
+      "id": "jw-n-d1139",
+      "floor_id": "jw-floor-1",
+      "x_meters": 63.669,
+      "y_meters": 5.337,
+      "node_type": "doorway"
+    }
+  ],
+  "edges": [
+    {
+      "id": "jw-e-ww_n-ww_s",
+      "from_node_id": "jw-n-ww_n",
+      "to_node_id": "jw-n-ww_s",
+      "weight_meters": 47.275,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-ww_s-d1220",
+      "from_node_id": "jw-n-ww_s",
+      "to_node_id": "jw-n-d1220",
+      "weight_meters": 3.584,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-ww_s-d1207",
+      "from_node_id": "jw-n-ww_s",
+      "to_node_id": "jw-n-d1207",
+      "weight_meters": 18.3,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-d1207-d1206",
+      "from_node_id": "jw-n-d1207",
+      "to_node_id": "jw-n-d1206",
+      "weight_meters": 3.05,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-d1206-d1201",
+      "from_node_id": "jw-n-d1206",
+      "to_node_id": "jw-n-d1201",
+      "weight_meters": 6.481,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-d1201-x1194",
+      "from_node_id": "jw-n-d1201",
+      "to_node_id": "jw-n-x1194",
+      "weight_meters": 3.05,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-x1194-d1101",
+      "from_node_id": "jw-n-x1194",
+      "to_node_id": "jw-n-d1101",
+      "weight_meters": 2.059,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-d1101-d1111",
+      "from_node_id": "jw-n-d1101",
+      "to_node_id": "jw-n-d1111",
+      "weight_meters": 7.854,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-d1111-lobby",
+      "from_node_id": "jw-n-d1111",
+      "to_node_id": "jw-n-lobby",
+      "weight_meters": 8.235,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-lobby-e1199",
+      "from_node_id": "jw-n-lobby",
+      "to_node_id": "jw-n-e1199",
+      "weight_meters": 5.343,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-lobby-d1117",
+      "from_node_id": "jw-n-lobby",
+      "to_node_id": "jw-n-d1117",
+      "weight_meters": 3.37,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-d1117-c1193",
+      "from_node_id": "jw-n-d1117",
+      "to_node_id": "jw-n-c1193",
+      "weight_meters": 6.147,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-c1193-c1192n",
+      "from_node_id": "jw-n-c1193",
+      "to_node_id": "jw-n-c1192n",
+      "weight_meters": 8.54,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-c1192n-c1192",
+      "from_node_id": "jw-n-c1192n",
+      "to_node_id": "jw-n-c1192",
+      "weight_meters": 6.1,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-c1192-d1131",
+      "from_node_id": "jw-n-c1192",
+      "to_node_id": "jw-n-d1131",
+      "weight_meters": 3.66,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-d1131-d1133",
+      "from_node_id": "jw-n-d1131",
+      "to_node_id": "jw-n-d1133",
+      "weight_meters": 2.058,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-d1133-d1135",
+      "from_node_id": "jw-n-d1133",
+      "to_node_id": "jw-n-d1135",
+      "weight_meters": 2.669,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-d1135-d1137",
+      "from_node_id": "jw-n-d1135",
+      "to_node_id": "jw-n-d1137",
+      "weight_meters": 2.516,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw-e-d1137-d1139",
+      "from_node_id": "jw-n-d1137",
+      "to_node_id": "jw-n-d1139",
+      "weight_meters": 3.432,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    }
+  ],
+  "rooms": [
+    {
+      "id": "jw-r-1255",
+      "floor_id": "jw-floor-1",
+      "room_number": "1255",
+      "display_name": "Lounge",
+      "doorway_node_id": "jw-n-ww_n",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1220",
+      "floor_id": "jw-floor-1",
+      "room_number": "1220",
+      "display_name": "Study Room",
+      "doorway_node_id": "jw-n-d1220",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1207",
+      "floor_id": "jw-floor-1",
+      "room_number": "1207",
+      "display_name": "Laundry",
+      "doorway_node_id": "jw-n-d1207",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1206",
+      "floor_id": "jw-floor-1",
+      "room_number": "1206",
+      "display_name": "Floor Lounge",
+      "doorway_node_id": "jw-n-d1206",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1201",
+      "floor_id": "jw-floor-1",
+      "room_number": "1201",
+      "display_name": "Music Room",
+      "doorway_node_id": "jw-n-d1201",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1101",
+      "floor_id": "jw-floor-1",
+      "room_number": "1101",
+      "display_name": "Conference Room",
+      "doorway_node_id": "jw-n-d1101",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1111",
+      "floor_id": "jw-floor-1",
+      "room_number": "1111",
+      "display_name": "Study Group Room",
+      "doorway_node_id": "jw-n-d1111",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1199",
+      "floor_id": "jw-floor-1",
+      "room_number": "1199",
+      "display_name": "Main Entrance Vestibule",
+      "doorway_node_id": "jw-n-e1199",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1117",
+      "floor_id": "jw-floor-1",
+      "room_number": "1117",
+      "display_name": "Multi-Purpose Living Room",
+      "doorway_node_id": "jw-n-d1117",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1131",
+      "floor_id": "jw-floor-1",
+      "room_number": "1131",
+      "display_name": "Office",
+      "doorway_node_id": "jw-n-d1131",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1133",
+      "floor_id": "jw-floor-1",
+      "room_number": "1133",
+      "display_name": "Office",
+      "doorway_node_id": "jw-n-d1133",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1135",
+      "floor_id": "jw-floor-1",
+      "room_number": "1135",
+      "display_name": "Office",
+      "doorway_node_id": "jw-n-d1135",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1137",
+      "floor_id": "jw-floor-1",
+      "room_number": "1137",
+      "display_name": "Office",
+      "doorway_node_id": "jw-n-d1137",
+      "is_public": true
+    },
+    {
+      "id": "jw-r-1139",
+      "floor_id": "jw-floor-1",
+      "room_number": "1139",
+      "display_name": "Conference Room",
+      "doorway_node_id": "jw-n-d1139",
+      "is_public": true
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "jw-c-1255",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1255",
+      "node_id": "jw-n-ww_n",
+      "sign_text": "1255",
+      "normalized_sign_text": "1255",
+      "scan_x_meters": 7.244,
+      "scan_y_meters": 84.256,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1220",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1220",
+      "node_id": "jw-n-d1220",
+      "sign_text": "1220",
+      "normalized_sign_text": "1220",
+      "scan_x_meters": 3.66,
+      "scan_y_meters": 36.981,
+      "expected_heading_radians": -1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1207",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1207",
+      "node_id": "jw-n-d1207",
+      "sign_text": "1207",
+      "normalized_sign_text": "1207",
+      "scan_x_meters": 25.544,
+      "scan_y_meters": 36.981,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1206",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1206",
+      "node_id": "jw-n-d1206",
+      "sign_text": "1206",
+      "normalized_sign_text": "1206",
+      "scan_x_meters": 28.594,
+      "scan_y_meters": 36.981,
+      "expected_heading_radians": -1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1201",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1201",
+      "node_id": "jw-n-d1201",
+      "sign_text": "1201",
+      "normalized_sign_text": "1201",
+      "scan_x_meters": 35.075,
+      "scan_y_meters": 36.981,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1101",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1101",
+      "node_id": "jw-n-d1101",
+      "sign_text": "1101",
+      "normalized_sign_text": "1101",
+      "scan_x_meters": 40.184,
+      "scan_y_meters": 36.981,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1111",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1111",
+      "node_id": "jw-n-d1111",
+      "sign_text": "1111",
+      "normalized_sign_text": "1111",
+      "scan_x_meters": 48.038,
+      "scan_y_meters": 36.981,
+      "expected_heading_radians": 1.570796,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1117",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1117",
+      "node_id": "jw-n-d1117",
+      "sign_text": "1117",
+      "normalized_sign_text": "1117",
+      "scan_x_meters": 58.331,
+      "scan_y_meters": 34.312,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1131",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1131",
+      "node_id": "jw-n-d1131",
+      "sign_text": "1131",
+      "normalized_sign_text": "1131",
+      "scan_x_meters": 63.669,
+      "scan_y_meters": 16.012,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1133",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1133",
+      "node_id": "jw-n-d1133",
+      "sign_text": "1133",
+      "normalized_sign_text": "1133",
+      "scan_x_meters": 63.669,
+      "scan_y_meters": 13.954,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1135",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1135",
+      "node_id": "jw-n-d1135",
+      "sign_text": "1135",
+      "normalized_sign_text": "1135",
+      "scan_x_meters": 63.669,
+      "scan_y_meters": 11.285,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1137",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1137",
+      "node_id": "jw-n-d1137",
+      "sign_text": "1137",
+      "normalized_sign_text": "1137",
+      "scan_x_meters": 63.669,
+      "scan_y_meters": 8.769,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    },
+    {
+      "id": "jw-c-1139",
+      "floor_id": "jw-floor-1",
+      "room_id": "jw-r-1139",
+      "node_id": "jw-n-d1139",
+      "sign_text": "1139",
+      "normalized_sign_text": "1139",
+      "scan_x_meters": 63.669,
+      "scan_y_meters": 5.337,
+      "expected_heading_radians": 0.0,
+      "recommended_scan_distance_meters": 1.5,
+      "is_active": true
+    }
+  ],
+  "localization_zones": [],
+  "spatial_maps": [],
+  "reference_images": []
+}

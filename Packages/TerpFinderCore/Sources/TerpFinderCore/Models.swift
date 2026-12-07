@@ -180,6 +180,8 @@ public struct BuildingDataset: Codable, Hashable, Sendable {
     public var schemaVersion: Int
     /// True for development fixtures. UI must label synthetic data clearly.
     public var isSynthetic: Bool
+    /// Optional warning shown in the UI (e.g. "DRAFT: unverified positions").
+    public var notice: String?
     public var release: BuildingRelease
     public var building: Building
     public var floors: [Floor]

@@ -12,6 +12,9 @@
 		A10000000000000000000103 /* ProbeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000203 /* ProbeView.swift */; };
 		A10000000000000000000104 /* ProbeSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000204 /* ProbeSession.swift */; };
 		A10000000000000000000105 /* TerpFinderCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000901 /* TerpFinderCore */; };
+		A10000000000000000000106 /* SearchableSelectionCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000207 /* SearchableSelectionCard.swift */; };
+		A10000000000000000000107 /* NavigationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000208 /* NavigationSession.swift */; };
+		A10000000000000000000108 /* NavigationARView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000209 /* NavigationARView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +24,9 @@
 		A10000000000000000000204 /* ProbeSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProbeSession.swift; sourceTree = "<group>"; };
 		A10000000000000000000205 /* TerpFinder.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = TerpFinder.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000206 /* TerpFinderCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = TerpFinderCore; sourceTree = "<group>"; };
+		A10000000000000000000207 /* SearchableSelectionCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchableSelectionCard.swift; sourceTree = "<group>"; };
+		A10000000000000000000208 /* NavigationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSession.swift; sourceTree = "<group>"; };
+		A10000000000000000000209 /* NavigationARView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationARView.swift; sourceTree = "<group>"; };
 		A10000000000000000000299 /* TerpFinder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TerpFinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -36,6 +42,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A10000000000000000000307 /* Navigation */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000208 /* NavigationSession.swift */,
+				A10000000000000000000209 /* NavigationARView.swift */,
+			);
+			path = Navigation;
+			sourceTree = "<group>";
+		};
 		A10000000000000000000300 = {
 			isa = PBXGroup;
 			children = (
@@ -52,6 +67,7 @@
 				A10000000000000000000302 /* App */,
 				A10000000000000000000303 /* Views */,
 				A10000000000000000000304 /* Probes */,
+				A10000000000000000000307 /* Navigation */,
 			);
 			path = TerpFinder;
 			sourceTree = "<group>";
@@ -68,6 +84,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000202 /* HomeView.swift */,
+				A10000000000000000000207 /* SearchableSelectionCard.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -180,6 +197,9 @@
 				A10000000000000000000102 /* HomeView.swift in Sources */,
 				A10000000000000000000103 /* ProbeView.swift in Sources */,
 				A10000000000000000000104 /* ProbeSession.swift in Sources */,
+				A10000000000000000000106 /* SearchableSelectionCard.swift in Sources */,
+				A10000000000000000000107 /* NavigationSession.swift in Sources */,
+				A10000000000000000000108 /* NavigationARView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
