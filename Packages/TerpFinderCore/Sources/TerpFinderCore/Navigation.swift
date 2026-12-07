@@ -113,13 +113,14 @@ public extension Calibration {
     /// Calibrate from the sign's wall as measured by ARKit (vertical plane at the sign).
     /// Independent of how the user stands: rotation = measured wall normal vs. the plan's wall normal,
     /// translation = measured sign position vs. the plan's sign position.
+    /// `scale`: pass the previous calibration's learned scale when re-checking, so it isn't lost.
     static func fromWall(_ checkpoint: Checkpoint, signARPosition: Vec2, wallNormalARHeading: Double,
-                         arSessionId: UUID, at time: Date = Date()) throws -> Calibration {
+                         arSessionId: UUID, scale: Double = 1, at time: Date = Date()) throws -> Calibration {
         guard signARPosition.isFinite, wallNormalARHeading.isFinite else { throw AlignmentError.nonFiniteInput }
         let theta = normalizeAngle(wallNormalARHeading - checkpoint.wallNormalHeading)
-        let t = signARPosition - checkpoint.signPosition.rotated(by: theta)
+        let t = signARPosition - (checkpoint.signPosition * scale).rotated(by: theta)
         return Calibration(transform: RigidTransform2D(theta: theta, translation: t), checkpointId: checkpoint.id,
-                           arSessionId: arSessionId, timestamp: time)
+                           arSessionId: arSessionId, timestamp: time, scale: scale)
     }
 
     /// Two signs seen in the same AR session: rotation from the walked displacement (most robust).
