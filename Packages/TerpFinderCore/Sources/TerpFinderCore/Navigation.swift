@@ -30,6 +30,15 @@ public struct Calibration: Hashable, Sendable {
     public var checkpointId: EntityID
     public var arSessionId: UUID
     public var timestamp: Date
+    /// Map-to-true-metres factor learned while walking (plans are often not to scale). 1 = trust the map.
+    public var scale: Double = 1
+
+    /// Map metres -> AR horizontal. Always use these (not `transform` directly) so `scale` is applied.
+    public func toAR(_ map: Vec2) -> Vec2 { transform.apply(map * scale) }
+    /// AR horizontal -> map metres.
+    public func toMap(_ ar: Vec2) -> Vec2 { transform.applyInverse(ar) / scale }
+
+    public static let scaleRange = 0.6...1.6
 
     /// User confirmed they stand at `checkpoint`'s scan pose facing the sign. `cameraARPosition` and
     /// `cameraARHeading` are the horizontal camera pose captured at confirmation time.
@@ -116,10 +125,16 @@ public extension Calibration {
     /// Two signs seen in the same AR session: rotation from the walked displacement (most robust).
     static func fromTwoSigns(first: (Checkpoint, Vec2), second: (Checkpoint, Vec2), arSessionId: UUID,
                              at time: Date = Date()) throws -> Calibration {
-        let r = try Alignment.twoCheckpoint(AlignmentPair(map: first.0.signPosition, ar: first.1),
-                                            AlignmentPair(map: second.0.signPosition, ar: second.1),
-                                            maxDistanceMismatchMeters: 3, maxDistanceMismatchFraction: 0.35)
-        return Calibration(transform: r.transform, checkpointId: second.0.id, arSessionId: arSessionId, timestamp: time)
+        // Learn the plan's true scale from the walked distance between the two signs.
+        let mapDist = first.0.signPosition.distance(to: second.0.signPosition)
+        let arDist = first.1.distance(to: second.1)
+        guard mapDist >= 3 else { throw AlignmentError.baselineTooShort(meters: mapDist) }
+        let scale = min(max(arDist / mapDist, scaleRange.lowerBound), scaleRange.upperBound)
+        let r = try Alignment.twoCheckpoint(AlignmentPair(map: first.0.signPosition * scale, ar: first.1),
+                                            AlignmentPair(map: second.0.signPosition * scale, ar: second.1),
+                                            maxDistanceMismatchMeters: 1.5, maxDistanceMismatchFraction: 0.2)
+        return Calibration(transform: r.transform, checkpointId: second.0.id, arSessionId: arSessionId,
+                           timestamp: time, scale: scale)
     }
 
     /// Walk-to-align: the user walked from `arStart` to `arEnd` along a corridor whose plan direction is
@@ -132,9 +147,9 @@ public extension Calibration {
         let correction = normalizeAngle(mapDirection - transform.mapHeading(fromAR: d.heading))
         guard abs(correction) <= maxCorrection else { return nil }
         let newTheta = normalizeAngle(d.heading - mapDirection)
-        let pivotAR = transform.apply(pivotMap)
+        let pivotAR = toAR(pivotMap)
         var out = self
-        out.transform = RigidTransform2D(theta: newTheta, translation: pivotAR - pivotMap.rotated(by: newTheta))
+        out.transform = RigidTransform2D(theta: newTheta, translation: pivotAR - (pivotMap * scale).rotated(by: newTheta))
         return out
     }
 }
@@ -189,5 +204,124 @@ public struct Guidance: Hashable, Sendable {
         let v = target - userMapPosition
         guard v.length > 1e-6 else { return Guidance(target: target, relativeBearing: 0, distanceToTarget: 0) }
         return Guidance(target: target, relativeBearing: normalizeAngle(v.heading - userMapHeading), distanceToTarget: v.length)
+    }
+}
+
+
+// MARK: - Turn detection, snapping and route checkpoints
+
+/// A turn the user actually made, detected from AR positions alone.
+public struct TurnEvent: Hashable, Sendable {
+    public var arPoint: Vec2
+    public var arHeadingBefore: Double
+    public var arHeadingAfter: Double
+    /// Signed turn angle, radians: positive = left (CCW).
+    public var angle: Double { normalizeAngle(arHeadingAfter - arHeadingBefore) }
+}
+
+/// Detects real turns from the walked AR path: a straight stretch (>= `beforeMeters`) followed by a
+/// straight stretch (>= `afterMeters`) in a direction differing by more than `minAngle`.
+public struct TurnDetector: Sendable {
+    public var beforeMeters = 3.0, afterMeters = 2.0, minAngle = 50 * Double.pi / 180, straightness = 0.85
+    private var pts: [Vec2] = []
+    private var path: [Double] = []
+
+    public init() {}
+    public mutating func reset() { pts.removeAll(); path.removeAll() }
+
+    public mutating func add(_ p: Vec2) -> TurnEvent? {
+        if let last = pts.last {
+            let d = last.distance(to: p)
+            guard d >= 0.25 else { return nil }
+            pts.append(p); path.append(path.last! + d)
+        } else { pts.append(p); path.append(0); return nil }
+        let total = path.last!
+        // Candidate corner: the sample ~afterMeters back along the path.
+        guard let k = path.lastIndex(where: { total - $0 >= afterMeters }),
+              let j = path.lastIndex(where: { path[k] - $0 >= beforeMeters }) else { return nil }
+        let before = pts[k] - pts[j], after = p - pts[k]
+        guard before.length / (path[k] - path[j]) >= straightness, after.length / (total - path[k]) >= straightness else { return nil }
+        let ev = TurnEvent(arPoint: pts[k], arHeadingBefore: before.heading, arHeadingAfter: after.heading)
+        guard abs(ev.angle) >= minAngle else {
+            // Keep the buffer bounded: drop history older than needed.
+            if j > 0 { pts.removeFirst(j); path.removeFirst(j) }
+            return nil
+        }
+        pts.removeFirst(k); path.removeFirst(k)   // start fresh from the corner (no double counting)
+        return ev
+    }
+}
+
+public extension Calibration {
+    /// Route vertex index the user just turned at, if the detected turn plausibly matches one.
+    /// Requires same turn direction and the vertex within `window` of the current along-route estimate.
+    func matchTurn(_ ev: TurnEvent, route: NavigationRoute, alongMeters: Double,
+                   windowBehind: Double = 6, windowAhead: Double = 15) -> Int? {
+        let pts = route.positions
+        guard pts.count >= 3 else { return nil }
+        var cum = [0.0]
+        for i in 1..<pts.count { cum.append(cum[i - 1] + pts[i].distance(to: pts[i - 1])) }
+        let evMap = toMap(ev.arPoint)
+        var best: (i: Int, d: Double)?
+        for i in 1..<(pts.count - 1) {
+            let a = pts[i] - pts[i - 1], b = pts[i + 1] - pts[i]
+            let turn = atan2(a.cross(b), a.dot(b))
+            guard abs(turn) >= 35 * .pi / 180, (turn > 0) == (ev.angle > 0) else { continue }
+            guard cum[i] >= alongMeters - windowBehind, cum[i] <= alongMeters + windowAhead else { continue }
+            let d = evMap.distance(to: pts[i])
+            guard d <= windowAhead else { continue }
+            if best == nil || d < best!.d { best = (i, d) }
+        }
+        return best?.i
+    }
+
+    /// Re-anchor at a confirmed turn: the corner's AR position becomes the route vertex; rotation is
+    /// nudged so the walked direction matches the next corridor (if within `maxRotation`); scale is
+    /// re-estimated from the distance walked since `anchor` (previous sign/turn) when long enough.
+    func corrected(byTurn ev: TurnEvent, atVertex mapVertex: Vec2, mapHeadingAfter: Double,
+                   anchor: (map: Vec2, ar: Vec2)?, maxRotation: Double = 30 * .pi / 180) -> Calibration {
+        var out = self
+        let rot = normalizeAngle(ev.arHeadingAfter - mapHeadingAfter)
+        let theta = abs(normalizeAngle(rot - transform.theta)) <= maxRotation ? rot : transform.theta
+        if let a = anchor {
+            let md = a.map.distance(to: mapVertex), ad = a.ar.distance(to: ev.arPoint)
+            if md >= 5 {
+                let s = min(max(ad / md, Self.scaleRange.lowerBound), Self.scaleRange.upperBound)
+                out.scale = 0.5 * scale + 0.5 * s
+            }
+        }
+        out.transform = RigidTransform2D(theta: theta, translation: ev.arPoint - (mapVertex * out.scale).rotated(by: theta))
+        return out
+    }
+}
+
+/// A sign on the route the app asks the user to glance at, so it can re-check position automatically.
+public struct RouteCheckpoint: Hashable, Sendable {
+    public var checkpoint: Checkpoint
+    public var alongMeters: Double
+    /// True if the sign is on the user's left while walking the route.
+    public var onLeft: Bool
+}
+
+public enum RouteCheckpoints {
+    /// Signs at doors along the route, at least `spacingMeters` apart, excluding the first
+    /// `skipFirstMeters` (just calibrated there) and the destination itself.
+    public static func along(_ route: NavigationRoute, checkpoints: [Checkpoint],
+                             spacingMeters: Double = 10, skipFirstMeters: Double = 6) -> [RouteCheckpoint] {
+        let pts = route.positions
+        guard pts.count >= 2 else { return [] }
+        var cum = [0.0]
+        for i in 1..<pts.count { cum.append(cum[i - 1] + pts[i].distance(to: pts[i - 1])) }
+        let byNode = Dictionary(grouping: checkpoints.filter(\.isActive), by: \.nodeId)
+        var out: [RouteCheckpoint] = []
+        for (i, node) in route.nodeIds.enumerated() where i < route.nodeIds.count - 1 {
+            guard cum[i] >= skipFirstMeters, let cps = byNode[node] else { continue }
+            if let last = out.last, cum[i] - last.alongMeters < spacingMeters { continue }
+            let dir = pts[min(i + 1, pts.count - 1)] - pts[max(i - 1, 0)]
+            let cp = cps.sorted { $0.id < $1.id }[0]
+            out.append(RouteCheckpoint(checkpoint: cp, alongMeters: cum[i],
+                                       onLeft: dir.cross(Vec2.unit(heading: cp.expectedHeadingRadians)) > 0))
+        }
+        return out
     }
 }

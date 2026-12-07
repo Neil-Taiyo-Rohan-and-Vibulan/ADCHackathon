@@ -39,6 +39,16 @@ ROOMS = [
     ("1127", "Kitchen", (1430, 1055)), ("1134", "Office", (1300, 1155)),
     ("1131", "Office", (1420, 1110)), ("1133", "Office", (1420, 1137)), ("1135", "Office", (1420, 1170)),
     ("1137", "Office", (1420, 1205)), ("1139", "Conference Room", (1390, 1265)),
+    # Remaining numbered rooms (leader-line labels: positions are the room interiors, approximate).
+    ("1290", "Stairs", (580, 180)), ("1249", "Bathroom", (680, 320)),
+    ("1228", "Bathroom", (580, 748)), ("1226", "Bathroom", (585, 770)), ("1224", "ADA Bathroom", (548, 797)),
+    ("1222", "ADA Bathroom", (548, 845)), ("1221", "ADA Bathroom", (640, 805)), ("1223", "Electrical", (650, 785)),
+    ("1227", "Security", (705, 745)), ("1225", "CATV", (720, 765)), ("1211A", "ADA Bathroom", (820, 800)),
+    ("1204", "Electrical", (995, 925)), ("1206A", "CATV", (960, 915)), ("1196", "Elevator", (1040, 905)),
+    ("1110", "CD/RD Workroom", (1130, 870)), ("1114", "Package Room", (1215, 920)), ("1116", "Cart Storage", (1245, 905)),
+    ("1117A", "M/P Storage", (1322, 985)), ("1119", "ADA Toilet", (1395, 965)), ("1121", "ADA Toilet", (1395, 1005)),
+    ("1125", "Unisex/Family Toilet", (1395, 1045)), ("1126", "Housekeeping", (1290, 1080)),
+    ("1128", "ADA Toilet", (1310, 1075)), ("1132", "ADA Toilet/Shower", (1310, 1105)), ("1190", "Stairs", (1320, 1225)),
 ]
 
 def main():

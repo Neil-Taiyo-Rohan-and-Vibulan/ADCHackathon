@@ -124,3 +124,82 @@ final class WallCalibrationAndGuidanceTests: XCTestCase {
         XCTAssertLessThan(d.relativeBearing, -1.0)
     }
 }
+
+final class AdaptiveNavigationTests: XCTestCase {
+    let ds = try! DatasetCodec.syntheticFixture()
+    func cp(_ id: String) -> Checkpoint { ds.checkpoints.first { $0.id == id }! }
+
+    func testToARAndToMapRoundTripWithScale() {
+        var c = Calibration(transform: RigidTransform2D(theta: 1.1, translation: Vec2(3, -2)), checkpointId: "x",
+                            arSessionId: UUID(), timestamp: Date())
+        c.scale = 0.8
+        let p = Vec2(12, 7)
+        XCTAssertLessThan(c.toMap(c.toAR(p)).distance(to: p), 1e-9)
+    }
+
+    func testTwoSignsLearnsScale() throws {
+        // True world is 0.8x the plan's distances.
+        let a = cp("syn-c-s101"), b = cp("syn-c-s103")
+        let truth = RigidTransform2D(theta: 0.5, translation: Vec2(1, 2))
+        let cal = try Calibration.fromTwoSigns(first: (a, truth.apply(a.signPosition * 0.8)),
+                                               second: (b, truth.apply(b.signPosition * 0.8)), arSessionId: UUID())
+        XCTAssertEqual(cal.scale, 0.8, accuracy: 1e-9)
+        XCTAssertLessThan(cal.toAR(Vec2(20, 20)).distance(to: truth.apply(Vec2(20, 20) * 0.8)), 1e-6)
+    }
+
+    func testTurnDetectorFindsCornerAndIgnoresStraightWalking() {
+        var d = TurnDetector()
+        var events: [TurnEvent] = []
+        // Walk east 8 m then north 6 m (left turn) in 0.3 m steps, with slight wobble.
+        var x = 0.0
+        while x <= 8 { if let e = d.add(Vec2(x, sin(x) * 0.05)) { events.append(e) }; x += 0.3 }
+        var y = 0.3
+        while y <= 6 { if let e = d.add(Vec2(8, y)) { events.append(e) }; y += 0.3 }
+        XCTAssertEqual(events.count, 1)
+        XCTAssertGreaterThan(events[0].angle, 1.2)
+        XCTAssertLessThan(events[0].arPoint.distance(to: Vec2(8, 0)), 0.8)
+        var s = TurnDetector()
+        XCTAssertTrue((0..<60).compactMap { s.add(Vec2(Double($0) * 0.3, 0)) }.isEmpty)
+    }
+
+    /// Simulates the field problem: map scale 25% too large and a 20-degree heading error. The user
+    /// physically reaches the corner "early"; turn snapping must move them onto the next corridor.
+    func testTurnSnappingFixesLatePromptsAndScale() throws {
+        let start = cp("syn-c-s101")
+        let route = try NavigationPlanner.route(in: ds, from: start, to: ds.room("syn-r-s120")!)
+        // Real world: map * 0.8, rotated 0.3 rad. Bad calibration: scale 1, rotation off by 20 deg.
+        let truth = RigidTransform2D(theta: 0.3, translation: Vec2(5, 5))
+        let real = { (m: Vec2) in truth.apply(m * 0.8) }
+        let bad = RigidTransform2D(theta: 0.3 + 20 * .pi / 180, translation: .zero)
+        var cal = Calibration(transform: RigidTransform2D(theta: bad.theta, translation: real(start.signPosition) - start.signPosition.rotated(by: bad.theta)),
+                              checkpointId: start.id, arSessionId: UUID(), timestamp: Date())
+        // Walk the real corridor: (10,0) -> (20,0) -> north to (20,6).
+        var det = TurnDetector(); var ev: TurnEvent?
+        for i in 0...40 { if let e = det.add(real(Vec2(10 + Double(i) * 0.25, 0))) { ev = e } }
+        for i in 1...24 { if let e = det.add(real(Vec2(20, Double(i) * 0.25))) { ev = e } }
+        let e = try XCTUnwrap(ev)
+        // Before correction the app thinks the user is short of the corner (late prompt).
+        let before = RouteProgress.compute(route: route, position: cal.toMap(e.arPoint))!
+        XCTAssertLessThan(before.alongRouteMeters, 9)
+        let vi = try XCTUnwrap(cal.matchTurn(e, route: route, alongMeters: before.alongRouteMeters))
+        XCTAssertEqual(route.positions[vi], Vec2(20, 0))
+        cal = cal.corrected(byTurn: e, atVertex: route.positions[vi], mapHeadingAfter: .pi / 2,
+                            anchor: (map: start.signPosition, ar: real(start.signPosition)))
+        // After: standing 3 m up the north corridor really = map (20, 3.75); progress is now on segment 2.
+        let now = RouteProgress.compute(route: route, position: cal.toMap(real(Vec2(20, 6))))!
+        XCTAssertEqual(now.segmentIndex, 1)
+        XCTAssertLessThan(cal.toMap(real(Vec2(20, 6))).distance(to: Vec2(20, 6)), 1.5)
+        XCTAssertEqual(cal.transform.theta, 0.3, accuracy: 0.05)
+        XCTAssertLessThan(cal.scale, 1.0)
+    }
+
+    func testRouteCheckpointsAlongRoute() throws {
+        let route = try NavigationPlanner.route(in: ds, from: cp("syn-c-s101"), to: ds.room("syn-r-s120")!)
+        let rc = RouteCheckpoints.along(route, checkpoints: ds.checkpoints)
+        // Route passes S110's door (east side while walking north => on the user's right).
+        let s110 = try XCTUnwrap(rc.first { $0.checkpoint.id == "syn-c-s110" })
+        XCTAssertFalse(s110.onLeft)
+        XCTAssertFalse(rc.contains { $0.checkpoint.id == "syn-c-s101" }) // start excluded
+        XCTAssertFalse(rc.contains { $0.checkpoint.id == "syn-c-s120" }) // destination excluded
+    }
+}
