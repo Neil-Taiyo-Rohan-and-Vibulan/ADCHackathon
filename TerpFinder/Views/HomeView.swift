@@ -1,92 +1,81 @@
 import SwiftUI
 import TerpFinderCore
 
-/// Phase 0 home: loads the bundled synthetic dataset, previews a route, and links to device probes.
+/// Home: pick a building and destination, then start AR navigation.
 struct HomeView: View {
-    @State private var dataset: BuildingDataset?
-    @State private var loadError: String?
-    @State private var issues: [ValidationIssue] = []
-    @State private var startRoomId: EntityID?
-    @State private var destinationRoomId: EntityID?
+    @State private var datasets: [BuildingDataset] = BuildingCatalog.bundled()
+    @State private var buildingId: EntityID?
+    @State private var roomId: EntityID?
+    @State private var navigating = false
+
+    private var selectedDataset: BuildingDataset? { datasets.first { $0.building.id == buildingId } }
+    private var selectedRoom: Room? { selectedDataset?.publicRooms.first { $0.id == roomId } }
 
     var body: some View {
         NavigationStack {
-            List {
-                if let ds = dataset {
-                    Section {
-                        LabeledContent("Building", value: ds.building.name)
-                        LabeledContent("Release", value: "v\(ds.release.version)")
-                        if ds.isSynthetic {
-                            Label("Synthetic development data — not a real building", systemImage: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                        }
-                        if !issues.isEmpty {
-                            Label("\(issues.count) validation issue(s)", systemImage: "xmark.octagon.fill").foregroundStyle(.red)
-                        }
+            VStack(spacing: 16) {
+                ScrollView {
+                    VStack(spacing: 16) {
+                        SearchableSelectionCard(
+                            title: "Building", systemImage: "building.2", placeholder: "Select a building",
+                            items: datasets.map(\.building), selection: $buildingId,
+                            label: { $0.name }, searchText: { $0.name },
+                            footer: { warning }
+                        )
+                        SearchableSelectionCard(
+                            title: "Destination", systemImage: "mappin.and.ellipse", placeholder: "Select a room",
+                            disabledHint: "Choose a building first",
+                            items: selectedDataset?.publicRooms ?? [], selection: $roomId,
+                            label: { "\($0.roomNumber) · \($0.displayName)" },
+                            searchText: { "\($0.roomNumber) \($0.displayName)" },
+                            isEnabled: selectedDataset != nil
+                        )
                     }
-                    Section("Route preview (manual start)") {
-                        roomPicker("Start", selection: $startRoomId, rooms: ds.rooms)
-                        roomPicker("Destination", selection: $destinationRoomId, rooms: ds.rooms)
-                        routeSummary(ds)
-                    }
-                } else if let loadError {
-                    Label(loadError, systemImage: "xmark.octagon").foregroundStyle(.red)
-                } else {
-                    ProgressView()
+                    .padding(.top, 8)
+                    .padding(.horizontal, 4)
                 }
-                Section("Phase 0 device probes") {
-                    NavigationLink {
-                        ProbeView(checkpoints: dataset?.checkpoints ?? [])
-                    } label: {
-                        Label("AR + OCR + world map probe", systemImage: "arkit")
-                    }
-                    Text("Probes need a physical iPhone. The simulator has no camera or AR tracking.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                Button {
+                    navigating = true
+                } label: {
+                    Text("Start Navigation").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
                 }
-                Section {
-                    Text("TerpFinder is not for emergency navigation and does not detect obstacles. Look around while walking.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .tint(Color.terpRed)
+                .disabled(selectedRoom == nil)
+                Text("Not for emergency navigation. Watch where you walk.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             }
+            .padding()
+            .background(Color(.systemBackground))
             .navigationTitle("TerpFinder")
-        }
-        .task { load() }
-    }
-
-    private func roomPicker(_ title: String, selection: Binding<EntityID?>, rooms: [Room]) -> some View {
-        Picker(title, selection: selection) {
-            Text("Choose…").tag(EntityID?.none)
-            ForEach(rooms.filter(\.isPublic)) { r in
-                Text("\(r.roomNumber) · \(r.displayName)").tag(EntityID?.some(r.id))
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func routeSummary(_ ds: BuildingDataset) -> some View {
-        if let s = ds.rooms.first(where: { $0.id == startRoomId }),
-           let d = ds.rooms.first(where: { $0.id == destinationRoomId }) {
-            let graph = NavigationGraph(dataset: ds, floorId: d.floorId)
-            switch Result(catching: { try graph.shortestRoute(from: .node(s.doorwayNodeId), to: d.doorwayNodeId) }) {
-            case .success(let route):
-                LabeledContent("Distance", value: String(format: "%.1f m", route.distanceMeters))
-                ForEach(Array(route.maneuvers.enumerated()), id: \.offset) { _, m in
-                    LabeledContent(m.kind.rawValue, value: String(format: "at %.1f m", m.distanceFromStartMeters))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        ProbeView(checkpoints: selectedDataset?.checkpoints ?? [])
+                    } label: {
+                        Image(systemName: "wrench.and.screwdriver")
+                    }
+                    .accessibilityLabel("Developer probes")
                 }
-            case .failure(let error):
-                Label("No route: \(String(describing: error))", systemImage: "exclamationmark.triangle")
+            }
+            .onChange(of: buildingId) { _, _ in roomId = nil }
+            .fullScreenCover(isPresented: $navigating) {
+                if let ds = selectedDataset, let room = selectedRoom {
+                    NavigationARView(dataset: ds, destination: room)
+                }
             }
         }
     }
 
-    private func load() {
-        guard dataset == nil else { return }
-        do {
-            let ds = try DatasetCodec.syntheticFixture()
-            issues = DatasetValidator.validate(ds)
-            dataset = ds
-        } catch {
-            loadError = "Could not load bundled dataset: \(error.localizedDescription)"
+    @ViewBuilder private var warning: some View {
+        if let ds = selectedDataset {
+            if let notice = ds.notice {
+                Text(notice).font(.caption).foregroundStyle(.orange)
+            } else if ds.isSynthetic {
+                Text("Synthetic development data, not a real building.").font(.caption).foregroundStyle(.orange)
+            }
         }
     }
 }
