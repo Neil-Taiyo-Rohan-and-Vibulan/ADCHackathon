@@ -94,7 +94,8 @@ def main():
     edges = []
     for i, (a, b) in enumerate(HALLS):
         chain = [a] + [n for _, n in sorted(on_edge[i])] + [b]
-        edges += [(chain[k], chain[k + 1]) for k in range(len(chain) - 1) if math.dist(pos[chain[k]], pos[chain[k + 1]]) > 1e-3]
+        # Keep every link, even zero-length ones (two doors at the same spot), or the hallway splits.
+        edges += [(chain[k], chain[k + 1]) for k in range(len(chain) - 1)]
 
     F = "jw-floor-1"
     r3 = lambda v: round(v, 3)
@@ -111,7 +112,7 @@ def main():
       "nodes": [{"id": f"jw-n-{k}", "floor_id": F, "x_meters": r3(v[0]), "y_meters": r3(v[1]), "node_type": types[k]}
                 for k, v in pos.items()],
       "edges": [{"id": f"jw-e-{a}-{b}", "from_node_id": f"jw-n-{a}", "to_node_id": f"jw-n-{b}",
-                 "weight_meters": r3(math.dist(pos[a], pos[b]) + 0.001), "edge_type": "hallway", "bidirectional": True,
+                 "weight_meters": r3(max(math.dist(pos[a], pos[b]), 0.01) + 0.001), "edge_type": "hallway", "bidirectional": True,
                  "accessibility_status": "unknown", "is_active": True} for a, b in edges],
       "rooms": [{"id": f"jw-r-{n}", "floor_id": F, "room_number": n, "display_name": name,
                  "doorway_node_id": f"jw-n-{nid}", "is_public": True} for n, name, nid in rooms],

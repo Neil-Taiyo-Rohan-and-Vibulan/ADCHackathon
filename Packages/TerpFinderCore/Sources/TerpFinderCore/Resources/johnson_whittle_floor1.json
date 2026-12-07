@@ -1125,6 +1125,16 @@
       "is_active": true
     },
     {
+      "id": "jw-e-door-1128-door-1132",
+      "from_node_id": "jw-n-door-1128",
+      "to_node_id": "jw-n-door-1132",
+      "weight_meters": 0.011,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
       "id": "jw-e-door-1132-c1192",
       "from_node_id": "jw-n-door-1132",
       "to_node_id": "jw-n-c1192",

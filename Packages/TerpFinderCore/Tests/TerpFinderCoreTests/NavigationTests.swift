@@ -51,7 +51,10 @@ final class JohnsonWhittleDraftTests: XCTestCase {
         let from = jw.checkpoints.first { $0.signText == "1255" }!
         let route = try NavigationPlanner.route(in: jw, from: from, to: jw.room("jw-r-1139")!)
         XCTAssertGreaterThan(route.distanceMeters, 50)
-        XCTAssertEqual(route.maneuvers.first?.kind, .depart)
+        XCTAssertEqual(route.maneuvers.first?.kind, .depart)        // Every room must be reachable from every sign (catches broken hallway links).
+        for room in jw.publicRooms {
+            XCTAssertNoThrow(try NavigationPlanner.route(in: jw, from: from, to: room), room.roomNumber)
+        }
     }
 }
 
