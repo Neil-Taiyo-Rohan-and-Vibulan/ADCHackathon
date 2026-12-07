@@ -23,7 +23,21 @@ struct NavigationARView: View {
                 cameraDeniedView
             } else {
                 NavigationARContainer(session: session).ignoresSafeArea()
-                overlay
+                if session.phase == .navigating && session.arrowMode {
+                    arrowScreen
+                } else {
+                    overlay
+                }
+                if let toast = session.toast {
+                    VStack {
+                        Text(toast).font(.subheadline.bold()).padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(.regularMaterial, in: Capsule())
+                        Spacer()
+                    }
+                    .padding(.top, 8)
+                    .allowsHitTesting(false)
+                    .accessibilityElement(children: .combine)
+                }
             }
         }
         .background(Color.black.ignoresSafeArea())
@@ -37,7 +51,7 @@ struct NavigationARView: View {
         VStack(spacing: 12) {
             hud
             Spacer()
-            if session.phase == .scanning {
+            if session.phase == .scanning || session.confirmingCheckpoint != nil {
                 GuideBox().frame(maxWidth: 280, maxHeight: 180)
                 Spacer()
             }
@@ -53,8 +67,10 @@ struct NavigationARView: View {
             case .scanning:
                 Text("Point the camera at a nearby room sign").font(.subheadline)
             case .confirming:
-                if let cp = session.confirmingCheckpoint {
-                    Text("Stand about 1.5 m in front of sign \(cp.signText), facing it, then tap I'm facing the sign")
+                if session.findingWall {
+                    Text("Finding the wall…").font(.subheadline)
+                } else if let cp = session.confirmingCheckpoint {
+                    Text("Sign \(cp.signText) found. Keep the sign inside the box and tap Lock position. You don't need to stand straight on.")
                         .font(.subheadline)
                 }
             case .navigating:
@@ -65,6 +81,7 @@ struct NavigationARView: View {
                     Text(session.remainingText).font(.subheadline)
                 }
                 badge
+                walkBanner
                 if session.offRoute && !session.trackingLimited {
                     Text("You may be off route — rescan a sign").font(.subheadline.bold()).foregroundStyle(.red)
                 }
@@ -78,6 +95,57 @@ struct NavigationARView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    @ViewBuilder private var walkBanner: some View {
+        if session.calibrationMethod == .walkPending {
+            Text("Walk a few steps down the hallway to line up the arrow").font(.subheadline.bold()).foregroundStyle(.orange)
+        }
+    }
+
+    private var arrowScreen: some View {
+        VStack(spacing: 16) {
+            Text(session.destinationTitle).font(.headline).multilineTextAlignment(.center)
+            Spacer()
+            Image(systemName: "arrow.up")
+                .font(.system(size: 200, weight: .bold))
+                .foregroundStyle(session.trackingLimited ? Color.gray : (session.isFacingTarget ? Color.green : Color.terpRed))
+                .rotationEffect(.radians(-session.displayedBearing))
+                .accessibilityHidden(true)
+            if session.trackingLimited {
+                Text("Tracking limited — move slowly").font(.title3.bold()).foregroundStyle(.orange)
+            } else {
+                Text("\(session.remainingMeters) m").font(.system(size: 64, weight: .bold, design: .rounded))
+                Text(session.maneuverText).font(.title2.bold())
+            }
+            badge
+            walkBanner.multilineTextAlignment(.center)
+            if session.offRoute && !session.trackingLimited {
+                Text("You may be off route — rescan a sign").font(.subheadline.bold()).foregroundStyle(.red)
+            }
+            Text("Hold your phone in front of you").font(.footnote).foregroundStyle(.secondary)
+            Spacer()
+            navButtons
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemBackground).ignoresSafeArea())
+    }
+
+    private var navButtons: some View {
+        HStack {
+            Button("Rescan") { session.rescan() }
+                .buttonStyle(.borderedProminent)
+                .accessibilityLabel("Rescan a sign")
+            Button("End") { dismiss() }
+                .buttonStyle(.bordered)
+                .accessibilityLabel("End navigation")
+            if session.phase == .navigating {
+                Button(session.arrowMode ? "Camera" : "Arrow") { session.arrowMode.toggle() }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel(session.arrowMode ? "Switch to camera view" : "Switch to arrow view")
+            }
+        }
     }
 
     private var badge: some View {
@@ -103,9 +171,11 @@ struct NavigationARView: View {
                     .buttonStyle(.bordered)
                     .accessibilityLabel("Choose sign manually")
             case .confirming:
-                Button("I'm facing the sign") { session.confirmFacing() }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityLabel("I'm facing the sign")
+                if !session.findingWall {
+                    Button("Lock position") { session.confirmFacing() }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityLabel("Lock position")
+                }
                 Button("Back to scanning") { session.cancelConfirming() }
                     .buttonStyle(.bordered)
                     .accessibilityLabel("Back to scanning")
@@ -117,14 +187,7 @@ struct NavigationARView: View {
                 EmptyView()
             }
             if session.phase == .navigating || session.phase == .needsRescan {
-                HStack {
-                    Button("Rescan") { session.rescan() }
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityLabel("Rescan a sign")
-                    Button("End") { dismiss() }
-                        .buttonStyle(.bordered)
-                        .accessibilityLabel("End navigation")
-                }
+                navButtons
             } else if session.phase != .arrived {
                 Button("End") { dismiss() }
                     .buttonStyle(.bordered)

@@ -3,6 +3,7 @@ import AVFoundation
 import RealityKit
 import Vision
 import Combine
+import UIKit
 import TerpFinderCore
 
 /// Owns the AR session for turn-by-turn navigation: sign scan (OCR) -> confirm pose -> calibrate ->
@@ -29,6 +30,18 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     @Published private(set) var ambiguousCheckpoints: [Checkpoint] = []
     @Published private(set) var maneuverText = ""
     @Published private(set) var remainingText = ""
+    enum CalibrationMethod: Equatable { case wall, walkPending, walkAligned }
+    @Published private(set) var calibrationMethod: CalibrationMethod = .wall
+    @Published private(set) var findingWall = false
+    @Published private(set) var toast: String?
+    /// Arrow mode (default): opaque Find My-style arrow. Camera mode: AR view with floor arrows.
+    @Published var arrowMode = true {
+        didSet { if arrowMode { setArrowsVisible(false) } else { lastArrowAlong = nil; lastArrowCount = -1 } }
+    }
+    /// Radians, positive = turn left; smoothed along the shortest angle.
+    @Published private(set) var displayedBearing = 0.0
+    @Published private(set) var isFacingTarget = false
+    @Published private(set) var remainingMeters = 0
 
     let dataset: BuildingDataset
     let destination: Room
@@ -44,13 +57,24 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     private var lastSegment = 0
     private var tracker = SignObservationTracker()
 
+    private struct WallAttempt { let checkpoint: Checkpoint; let since: Date }
+    private var wallAttempt: WallAttempt?
+    private var lastSign: (checkpoint: Checkpoint, signAR: Vec2, sessionId: UUID)?
+    private var walkStart: Vec2?
+    private var walkLast: Vec2?
+    private var walkPath = 0.0
+    private var targetBearing = 0.0
+    private var toastToken = UUID()
+    private let haptic = UIImpactFeedbackGenerator(style: .medium)
+
     private var ocrInFlight = false
     private var lastOCR = Date.distantPast
-    private let ocrInterval: TimeInterval = 1.0 / 3.0
+    private let scanOCRInterval: TimeInterval = 1.0 / 3.0
+    private let navOCRInterval: TimeInterval = 1.0
     private let ocrQueue = DispatchQueue(label: "terpfinder.nav.ocr", qos: .userInitiated)
 
     private var lastNavUpdate = Date.distantPast
-    private let navInterval: TimeInterval = 0.1
+    private let navInterval: TimeInterval = 1.0 / 15.0
     private var limitedSince: Date?
     private var offRouteSince: Date?
     private var interrupted = false
@@ -91,7 +115,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         guard let view = arView else { return }
         guard ARWorldTrackingConfiguration.isSupported else { message = "World tracking is not supported on this device"; return }
         let config = ARWorldTrackingConfiguration()
-        config.planeDetection = [.horizontal]
+        config.planeDetection = [.horizontal, .vertical]
         sessionId = UUID()
         interrupted = false
         view.session.run(config, options: [.resetTracking, .removeExistingAnchors])
@@ -118,6 +142,7 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     func cancelConfirming() { beginScanning() }
 
     private func beginScanning() {
+        wallAttempt = nil; findingWall = false
         scanAttemptId = UUID()
         tracker.reset()
         ambiguousCheckpoints = []
@@ -125,36 +150,143 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         phase = .scanning
     }
 
-    /// Reads the current frame at tap time (never a stale pose) and calibrates from the checkpoint.
+    /// Reads the current frame at tap time (never a stale pose) and calibrates from the sign's wall.
     func confirmFacing() {
-        guard let cp = confirmingCheckpoint, let frame = arView?.session.currentFrame else { return }
+        guard let cp = confirmingCheckpoint, wallAttempt == nil, let frame = arView?.session.currentFrame else { return }
+        guard case .normal = frame.camera.trackingState else { message = "Tracking limited — hold still and try again"; return }
+        message = nil
+        if let hit = wallHit(cameraTransform: frame.camera.transform) {
+            applyWall(cp, hit: hit)
+        } else {
+            wallAttempt = WallAttempt(checkpoint: cp, since: Date())
+            findingWall = true
+        }
+    }
+
+    /// Centre raycast against estimated vertical planes. Returns the sign's AR position and the wall normal heading.
+    private func wallHit(cameraTransform t: simd_float4x4) -> (signAR: Vec2, normalHeading: Double)? {
+        guard let view = arView else { return nil }
+        let centre = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+        let camPos = SIMD3<Float>(t.columns.3.x, t.columns.3.y, t.columns.3.z)
+        for r in view.raycast(from: centre, allowing: .estimatedPlane, alignment: .vertical) {
+            let h = r.worldTransform.columns.3
+            let hit = SIMD3<Float>(h.x, h.y, h.z)
+            let dist = simd_distance(hit, camPos)
+            guard dist >= 0.3, dist <= 6 else { continue }
+            let axis = (r.anchor as? ARPlaneAnchor)?.transform.columns.1 ?? r.worldTransform.columns.1
+            var n = SIMD3<Float>(axis.x, axis.y, axis.z)
+            let len = simd_length(n)
+            guard len > 1e-6 else { continue }
+            n /= len
+            guard abs(n.y) < 0.35 else { continue }
+            if simd_dot(n, camPos - hit) < 0 { n = -n }
+            let heading = ARProjection.horizontal(worldX: Double(n.x), worldZ: Double(n.z)).heading
+            let signAR = ARProjection.horizontal(worldX: Double(hit.x), worldZ: Double(hit.z))
+            guard heading.isFinite, signAR.isFinite else { continue }
+            return (signAR, heading)
+        }
+        return nil
+    }
+
+    private func applyWall(_ cp: Checkpoint, hit: (signAR: Vec2, normalHeading: Double)) {
+        wallAttempt = nil; findingWall = false
+        do {
+            let cal = try Calibration.fromWall(cp, signARPosition: hit.signAR, wallNormalARHeading: hit.normalHeading, arSessionId: sessionId)
+            try startNavigation(cp, cal, method: .wall)
+            lastSign = (cp, hit.signAR, sessionId)
+        } catch { routeFailed(error) }
+    }
+
+    /// No wall found in time: camera position and heading, then walk-to-align.
+    private func applyFallback(_ cp: Checkpoint) {
+        wallAttempt = nil; findingWall = false
+        guard let frame = arView?.session.currentFrame, case .normal = frame.camera.trackingState else {
+            beginScanning(); message = "Tracking limited — hold still and try again"; return
+        }
         let t = frame.camera.transform
-        let tracking = frame.camera.trackingState
-        guard case .normal = tracking else { message = "Tracking limited — hold still and try again"; return }
         let position = ARProjection.horizontal(worldX: Double(t.columns.3.x), worldZ: Double(t.columns.3.z))
         let f = -t.columns.2
         guard let heading = ARProjection.horizontalHeading(forwardX: Double(f.x), forwardY: Double(f.y), forwardZ: Double(f.z)) else {
-            message = "Hold the phone upright"; return
+            beginScanning(); message = "Hold the phone upright"; return
         }
         do {
             let cal = try Calibration.fromCheckpoint(cp, cameraARPosition: position, cameraARHeading: heading, arSessionId: sessionId)
-            let r = try NavigationPlanner.route(in: dataset, from: cp, to: destination)
-            calibration = cal
-            route = r
-            lastSegment = 0
-            lastArrowAlong = nil; lastArrowCount = -1
-            limitedSince = nil; offRouteSince = nil; offRoute = false
-            message = nil
-            if r.nodeIds.count <= 1 {
-                phase = .arrived; setArrowsVisible(false)
+            try startNavigation(cp, cal, method: .walkPending)
+            walkStart = position; walkLast = position; walkPath = 0
+        } catch { routeFailed(error) }
+    }
+
+    private func startNavigation(_ cp: Checkpoint, _ cal: Calibration, method: CalibrationMethod) throws {
+        let r = try NavigationPlanner.route(in: dataset, from: cp, to: destination)
+        calibration = cal
+        route = r
+        calibrationMethod = method
+        walkStart = nil; walkLast = nil; walkPath = 0
+        lastSegment = 0
+        lastArrowAlong = nil; lastArrowCount = -1
+        limitedSince = nil; offRouteSince = nil; offRoute = false
+        message = nil
+        tracker.reset()
+        if r.nodeIds.count <= 1 {
+            phase = .arrived; setArrowsVisible(false)
+        } else {
+            phase = .navigating
+            lastNavUpdate = .distantPast
+        }
+    }
+
+    private func routeFailed(_ error: Error) {
+        calibration = nil; route = nil
+        beginScanning()
+        message = "Couldn't plan a route from that sign (\(error)). Try another sign."
+    }
+
+    private func showToast(_ text: String) {
+        let token = UUID()
+        toastToken = token; toast = text
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if self?.toastToken == token { self?.toast = nil }
+        }
+    }
+
+    /// Automatic re-check when OCR confirms a different sign while navigating.
+    private func recheck(at cp: Checkpoint) {
+        tracker.reset()
+        guard let frame = arView?.session.currentFrame, case .normal = frame.camera.trackingState,
+              let hit = wallHit(cameraTransform: frame.camera.transform) else { return }
+        let cal: Calibration
+        do {
+            if let last = lastSign, last.sessionId == sessionId, last.signAR.distance(to: hit.signAR) >= 3,
+               let two = try? Calibration.fromTwoSigns(first: (last.checkpoint, last.signAR), second: (cp, hit.signAR), arSessionId: sessionId) {
+                cal = two
             } else {
-                phase = .navigating
-                lastNavUpdate = .distantPast
+                cal = try Calibration.fromWall(cp, signARPosition: hit.signAR, wallNormalARHeading: hit.normalHeading, arSessionId: sessionId)
             }
-        } catch {
-            calibration = nil; route = nil
-            beginScanning()
-            message = "Couldn't plan a route from that sign (\(error)). Try another sign."
+            try startNavigation(cp, cal, method: .wall)
+        } catch { return }
+        lastSign = (cp, hit.signAR, sessionId)
+        if phase == .navigating { showToast("Position updated from sign \(cp.signText)") }
+    }
+
+    private func updateWalk(camH: Vec2, route: NavigationRoute, cal: Calibration, segment: Int) {
+        guard calibrationMethod == .walkPending, let start = walkStart else { return }
+        if let last = walkLast { walkPath += camH.distance(to: last) }
+        walkLast = camH
+        let disp = camH.distance(to: start)
+        guard disp >= 3, walkPath > 0, disp / walkPath > 0.85 else { return }
+        let pts = route.positions
+        guard segment + 1 < pts.count, let cp = checkpoints.first(where: { $0.id == cal.checkpointId }) else { return }
+        let dir = (pts[segment + 1] - pts[segment]).heading
+        if let refined = cal.refinedByWalk(arStart: start, arEnd: camH, mapDirection: dir, pivotMap: cp.signPosition) {
+            calibration = refined
+            calibrationMethod = .walkAligned
+            walkStart = nil; walkLast = nil; walkPath = 0
+            lastArrowAlong = nil; lastArrowCount = -1
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            showToast("Direction aligned")
+        } else {
+            walkStart = camH; walkLast = camH; walkPath = 0
         }
     }
 
@@ -166,11 +298,12 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
         let transform = frame.camera.transform
         let tracking = frame.camera.trackingState
         let camY = transform.columns.3.y
+        let screenUp = frame.camera.viewMatrix(for: .portrait).inverse.columns.1
         let floorY = frame.anchors.compactMap { $0 as? ARPlaneAnchor }
             .filter { $0.alignment == .horizontal && $0.transform.columns.3.y < camY - 0.5 }
             .map { $0.transform.columns.3.y }.max()
         MainActor.assumeIsolated {
-            self.handle(transform: transform, tracking: tracking, floorY: floorY)
+            self.handle(transform: transform, screenUp: screenUp, tracking: tracking, floorY: floorY)
             self.maybeRunOCR(pixelBuffer)
         }
     }
@@ -197,10 +330,20 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
 
     // MARK: Per-frame handling
 
-    private func handle(transform: simd_float4x4, tracking: ARCamera.TrackingState, floorY: Float?) {
+    private func handle(transform: simd_float4x4, screenUp: SIMD4<Float>, tracking: ARCamera.TrackingState, floorY: Float?) {
         let isNormal: Bool = { if case .normal = tracking { return true }; return false }()
         let now = Date()
         trackingLimited = !isNormal
+
+        if case .confirming = phase, let attempt = wallAttempt {
+            guard isNormal else {
+                if now.timeIntervalSince(attempt.since) > 2 { beginScanning(); message = "Tracking limited — hold still and try again" }
+                return
+            }
+            if let hit = wallHit(cameraTransform: transform) { applyWall(attempt.checkpoint, hit: hit) }
+            else if now.timeIntervalSince(attempt.since) > 2 { applyFallback(attempt.checkpoint) }
+            return
+        }
 
         guard phase == .navigating else { return }
         guard let cal = calibration, let route, cal.isValid(for: sessionId) else {
@@ -228,8 +371,13 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
             return
         }
 
+        updateWalk(camH: camH, route: route, cal: cal, segment: progress.segmentIndex)
+        let cal2 = calibration ?? cal
+        updateGuidance(route: route, progress: progress, cal: cal2, transform: transform, screenUp: screenUp, mapPos: mapPos)
+
         maneuverText = Self.describe(progress.nextManeuver, distance: progress.distanceToNextManeuverMeters)
         remainingText = String(format: "%.0f m remaining", progress.remainingMeters)
+        remainingMeters = Int(progress.remainingMeters.rounded())
 
         if progress.crossTrackMeters > 4 {
             if offRouteSince == nil { offRouteSince = now }
@@ -238,8 +386,22 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
             offRouteSince = nil; offRoute = false
         }
 
+        guard !arrowMode else { setArrowsVisible(false); return }
         let placements = ArrowLayout.arrows(route: route, alongMeters: progress.alongRouteMeters)
-        updateArrows(placements, along: progress.alongRouteMeters, calibration: cal, camY: transform.columns.3.y, floorY: floorY)
+        updateArrows(placements, along: progress.alongRouteMeters, calibration: cal2, camY: transform.columns.3.y, floorY: floorY)
+    }
+
+    private func updateGuidance(route: NavigationRoute, progress: RouteProgress, cal: Calibration,
+                                transform t: simd_float4x4, screenUp u: SIMD4<Float>, mapPos: Vec2) {
+        let f = -t.columns.2
+        guard let pointing = ARProjection.pointingHeading(forward: (Double(f.x), Double(f.y), Double(f.z)),
+                                                          screenUp: (Double(u.x), Double(u.y), Double(u.z))) else { return }
+        let heading = cal.transform.mapHeading(fromAR: pointing)
+        guard let g = Guidance.compute(route: route, progress: progress, userMapPosition: mapPos, userMapHeading: heading) else { return }
+        targetBearing = g.relativeBearing
+        displayedBearing = normalizeAngle(displayedBearing + normalizeAngle(targetBearing - displayedBearing) * 0.25)
+        if g.isFacingTarget && !isFacingTarget { haptic.impactOccurred() }
+        isFacingTarget = g.isFacingTarget
     }
 
     /// Drops calibration and arrows; the destination is kept.
@@ -258,6 +420,9 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
 
     private func invalidateNavigation() {
         calibration = nil; route = nil; lastSegment = 0
+        wallAttempt = nil; findingWall = false
+        walkStart = nil; walkLast = nil; walkPath = 0
+        isFacingTarget = false
         limitedSince = nil; offRouteSince = nil; offRoute = false
         lastArrowAlong = nil; lastArrowCount = -1
         tracker.reset()
@@ -268,7 +433,8 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
     // MARK: OCR (~3 fps, one request in flight, central ROI, portrait orientation)
 
     private func maybeRunOCR(_ buffer: CVPixelBuffer) {
-        guard phase == .scanning, !cameraDenied, !ocrInFlight, Date().timeIntervalSince(lastOCR) >= ocrInterval else { return }
+        guard phase == .scanning || phase == .navigating, !cameraDenied, !ocrInFlight,
+              Date().timeIntervalSince(lastOCR) >= (phase == .scanning ? scanOCRInterval : navOCRInterval) else { return }
         ocrInFlight = true; lastOCR = Date()
         let sid = sessionId, attempt = scanAttemptId
         ocrQueue.async {
@@ -288,10 +454,13 @@ final class NavigationSession: NSObject, ObservableObject, ARSessionDelegate {
 
     private func ocrFinished(_ strings: [String], sessionId sid: UUID, attempt: UUID) {
         ocrInFlight = false
-        guard sid == sessionId, attempt == scanAttemptId, phase == .scanning else { return } // stale
+        guard sid == sessionId, attempt == scanAttemptId, phase == .scanning || phase == .navigating else { return } // stale
         let ids = Array(Set(strings.flatMap { SignText.candidates(observed: $0, checkpoints: checkpoints).map(\.id) }))
         switch tracker.add(candidateIds: ids, at: Date()) {
         case .pending: break
+        case .confirmed(let id) where phase == .navigating:
+            if id != calibration?.checkpointId, let cp = checkpoints.first(where: { $0.id == id }) { recheck(at: cp) }
+        case .ambiguous where phase == .navigating: break
         case .confirmed(let id):
             if let cp = checkpoints.first(where: { $0.id == id }) { chooseCheckpoint(cp) }
         case .ambiguous(let ids):
