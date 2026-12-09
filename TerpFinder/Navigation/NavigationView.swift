@@ -7,6 +7,8 @@ struct NavigationView: View {
     @StateObject private var session: NavigationSession
     @Environment(\.dismiss) private var dismiss
     @State private var showRoomPicker = false
+    @State private var follow = true
+    @State private var headingUp = true
 
     init(dataset: BuildingDataset, destination: Room) {
         _session = StateObject(wrappedValue: NavigationSession(dataset: dataset, destination: destination))
@@ -90,53 +92,100 @@ struct NavigationView: View {
     // MARK: Navigate
 
     private var arrowScreen: some View {
-        VStack(spacing: 16) {
-            Text(session.destinationTitle).font(.headline).multilineTextAlignment(.center)
-            if let toast = session.toast {
-                Text(toast).font(.subheadline.bold()).padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(Color(.secondarySystemBackground), in: Capsule())
+        ZStack {
+            FloorMapView(session: session, follow: $follow, headingUp: $headingUp)
+                .ignoresSafeArea()
+            VStack(spacing: 8) {
+                banner
+                Spacer()
+                if session.phase == .navigating { mapControls }
+                bottomBar
             }
-            Spacer()
-            if session.phase == .arrived {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 160)).foregroundStyle(.green)
-                Text("You've arrived at \(session.destination.roomNumber)").font(.title2.bold())
-                Button("Not here yet? Set my room") { showRoomPicker = true }
-                    .buttonStyle(.bordered)
-            } else {
-                Image(systemName: "arrow.up")
-                    .font(.system(size: 200, weight: .bold))
-                    .foregroundStyle(session.isFacingTarget ? Color.green : Color.terpRed)
-                    .rotationEffect(.radians(-session.displayedBearing))
-                    .accessibilityHidden(true)
-                Text("\(session.remainingMeters) m").font(.system(size: 64, weight: .bold, design: .rounded))
-                Text(session.maneuverText).font(.title2.bold()).multilineTextAlignment(.center)
-                if session.compassNeedsCalibration {
-                    Text("Compass calibrating — move the phone in a figure 8").font(.subheadline.bold()).foregroundStyle(.orange)
-                }
-                Text("Hold your phone flat, top pointing where you walk").font(.footnote).foregroundStyle(.secondary)
-            }
-            Spacer()
-            if session.phase == .navigating, let room = session.alignRoom {
-                Button("Arrow off? Point at room \(room.roomNumber) and tap to align") { session.align() }
-                    .font(.footnote)
-                    .buttonStyle(.bordered)
-            }
-            Text(session.debugText).font(.caption2.monospaced()).foregroundStyle(.secondary)
-            HStack {
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
+            if session.phase == .arrived { arrivedCard }
+        }
+    }
+
+    private var banner: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 12) {
                 if session.phase == .navigating {
-                    Button("Rescan sign") { session.rescan() }
-                        .buttonStyle(.bordered)
-                    Button("I'm at…") { showRoomPicker = true }
-                        .buttonStyle(.bordered)
-                        .accessibilityLabel("Set my current room")
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 30, weight: .bold))
+                        .foregroundStyle(session.isFacingTarget ? Color.green : Color.terpRed)
+                        .rotationEffect(.radians(-session.displayedBearing))
+                        .frame(width: 44, height: 44)
+                        .accessibilityHidden(true)
                 }
-                Button(session.phase == .arrived ? "Done" : "End") { dismiss() }
-                    .buttonStyle(.borderedProminent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(session.phase == .arrived ? "Arrived" : session.maneuverText).font(.headline)
+                    Text(session.destinationTitle).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer()
+                if session.phase == .navigating {
+                    Text("\(session.remainingMeters) m").font(.title2.bold().monospacedDigit())
+                }
+            }
+            if let toast = session.toast { Text(toast).font(.caption.bold()).foregroundStyle(.secondary) }
+            if session.compassNeedsCalibration {
+                Text("Compass calibrating: move the phone in a figure 8").font(.caption.bold()).foregroundStyle(.orange)
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground).ignoresSafeArea())
+        .padding(12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var mapControls: some View {
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 4) {
+                if let room = session.alignRoom {
+                    Button("Align: point at \(room.roomNumber)") { session.align() }
+                        .font(.caption).buttonStyle(.bordered)
+                }
+                Text(session.debugText).font(.system(size: 9).monospaced()).foregroundStyle(.secondary)
+            }
+            Spacer()
+            VStack(spacing: 8) {
+                if !follow {
+                    Button { follow = true } label: { Image(systemName: "location.fill").frame(width: 40, height: 40) }
+                        .background(.regularMaterial, in: Circle())
+                        .accessibilityLabel("Recenter")
+                }
+                Button { headingUp.toggle() } label: {
+                    Image(systemName: headingUp ? "location.north.line.fill" : "location.north.fill").frame(width: 40, height: 40)
+                }
+                .background(.regularMaterial, in: Circle())
+                .accessibilityLabel(headingUp ? "Switch to north up" : "Switch to heading up")
+            }
+        }
+    }
+
+    private var bottomBar: some View {
+        HStack {
+            if session.phase == .navigating {
+                Button("Rescan sign") { session.rescan() }.buttonStyle(.bordered)
+                Button("I'm at…") { showRoomPicker = true }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Set my current room")
+            }
+            Button(session.phase == .arrived ? "Done" : "End") { dismiss() }.buttonStyle(.borderedProminent)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var arrivedCard: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(.green)
+            Text("You've arrived at \(session.destination.roomNumber)").font(.title2.bold()).multilineTextAlignment(.center)
+            Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
+            Button("Not here yet? Set my room") { showRoomPicker = true }.buttonStyle(.bordered)
+        }
+        .padding(20)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+        .padding(30)
     }
 }
 

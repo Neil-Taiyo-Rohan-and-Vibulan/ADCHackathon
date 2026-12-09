@@ -118,8 +118,8 @@ def main():
                   "checksum": None, "publication_status": "draft", "created_at": "2026-12-08T00:00:00Z", "published_at": None},
       "building": {"id": "jw", "campus_code": "435", "name": "Johnson-Whittle Hall"},
       "floors": [{"id": F, "building_id": "jw", "floor_number": 6, "display_name": "Sixth Floor",
-                  "floor_plan_path": "local/jw_floor6.png", "image_width_px": 3199, "image_height_px": 2472,
-                  "meters_per_pixel": round(mpp, 6), "origin_x_px": ox, "origin_y_px": oy}],
+                  "floor_plan_path": "jw_floor6_plan.png", "image_width_px": 1900, "image_height_px": 2020,
+                  "meters_per_pixel": round(mpp, 6), "origin_x_px": ox - 600.0, "origin_y_px": oy - 100.0}],
       "nodes": [{"id": f"jw6-n-{k}", "floor_id": F, "x_meters": r3(v[0]), "y_meters": r3(v[1]), "node_type": types[k]}
                 for k, v in pos.items()],
       "edges": [{"id": f"jw6-e-{a}-{b}", "from_node_id": f"jw6-n-{a}", "to_node_id": f"jw6-n-{b}",

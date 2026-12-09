@@ -27,6 +27,16 @@ final class NavigationSession: ObservableObject {
     /// Room to point at for the one-tap "Align" (a door down the route's first hallway).
     @Published private(set) var alignRoom: Room?
     @Published private(set) var startRoom: Room?
+    // Map state (updated at the UI throttle)
+    @Published private(set) var floor: Floor?
+    @Published private(set) var userMapPosition: Vec2?
+    /// Smoothed, map radians CCW from +X.
+    @Published private(set) var userMapHeading: Double?
+    @Published private(set) var routePositions: [Vec2] = []
+    @Published private(set) var plannedRoutePositions: [Vec2] = []
+    @Published private(set) var destinationPosition: Vec2?
+    /// Hallway graph edges as segments (fallback map drawing when there is no floor image).
+    let hallwaySegments: [[Vec2]]
 
     let dataset: BuildingDataset
     let destination: Room
@@ -42,6 +52,7 @@ final class NavigationSession: ObservableObject {
     /// Heading of the top of the phone (walking, phone flat) and of the camera (scanning), degrees from magnetic north.
     private var topHeading: Double?
     private var cameraHeading: Double?
+    private var smoothedMapHeading: Double?
     private var lastUIUpdate = Date.distantPast
     private var lastSave = Date.distantPast
     private var toastToken = UUID()
@@ -59,7 +70,14 @@ final class NavigationSession: ObservableObject {
         self.dataset = dataset
         self.destination = destination
         self.floorRooms = dataset.publicRooms.filter { $0.floorId == destination.floorId }
-        self.graph = NavigationGraph(dataset: dataset, floorId: destination.floorId)
+        let graph = NavigationGraph(dataset: dataset, floorId: destination.floorId)
+        self.graph = graph
+        self.floor = dataset.floor(destination.floorId)
+        self.destinationPosition = graph.position(of: destination.doorwayNodeId)
+        self.hallwaySegments = graph.edges.values.compactMap { e in
+            guard let a = graph.position(of: e.fromNodeId), let b = graph.position(of: e.toNodeId) else { return nil }
+            return [a, b]
+        }
         self.matcher = RoomSignMatcher(roomNumbers: floorRooms.map(\.roomNumber))
         scanner.onText = { [weak self] strings in MainActor.assumeIsolated { self?.handleOCR(strings) } }
     }
@@ -73,6 +91,15 @@ final class NavigationSession: ObservableObject {
     // MARK: Lifecycle
 
     func start() {
+        #if targetEnvironment(simulator)
+        // The simulator has no compass or accelerometer: auto-walk the route so the map can be previewed.
+        topHeading = 0
+        if phase == .scanning { scanner.start() }
+        demoTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.demoStep() }
+        }
+        return
+        #endif
         guard motion.isDeviceMotionAvailable,
               CMMotionManager.availableAttitudeReferenceFrames().contains(.xMagneticNorthZVertical) else {
             unavailableMessage = "This device has no compass/motion sensors."
@@ -88,6 +115,9 @@ final class NavigationSession: ObservableObject {
     }
 
     func stop() {
+        #if targetEnvironment(simulator)
+        demoTimer?.invalidate()
+        #endif
         motion.stopDeviceMotionUpdates()
         scanner.stop()
         saveCompass()
@@ -98,6 +128,7 @@ final class NavigationSession: ObservableObject {
     /// Back to the camera to scan a sign (fixes position and compass).
     func rescan() {
         matcher.reset()
+        plannedRoutePositions = []
         lastReadText = ""
         phase = .scanning
         scanner.start()
@@ -152,6 +183,8 @@ final class NavigationSession: ObservableObject {
         }
         tracker = t
         startRoom = room
+        plannedRoutePositions = []
+        smoothedMapHeading = nil
         scanner.stop()
         detector.reset()
         phase = .navigating
@@ -159,6 +192,7 @@ final class NavigationSession: ObservableObject {
         showToast(note)
         saveCompass()
         replan()
+        updateMap()
     }
 
     // MARK: Sensor handling (50 Hz, main queue)
@@ -211,13 +245,50 @@ final class NavigationSession: ObservableObject {
             }
             return
         }
+        if plannedRoutePositions.isEmpty { plannedRoutePositions = r.positions }
         alignRoom = Self.alignmentRoom(route: r, rooms: floorRooms, exclude: startRoom?.id)
         maneuverText = Self.describe(r.maneuvers.first { $0.kind != .depart && $0.kind != .straight })
         debugText = String(format: "steps %d · %.0f m · compass fix %+.0f° · stride ×%.2f",
                            t.stepCount, t.walkedMeters, t.compass.totalCorrection * 180 / .pi, t.strideScale)
     }
 
+    #if targetEnvironment(simulator)
+    private var demoTimer: Timer?
+    /// Simulator only: one step toward the next route point, as if the compass pointed that way.
+    private func demoStep() {
+        guard phase == .navigating, var t = tracker, let r = route,
+              let next = r.positions.first(where: { $0.distance(to: t.position) > 0.5 }) else { return }
+        let h = (next - t.position).heading
+        var deg = (t.compass.northMapHeading - h) * 180 / .pi
+        deg = (deg.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
+        topHeading = deg
+        t.step(compassDegrees: deg, strideMeters: strideMeters)
+        tracker = t
+        replan()
+        updateGuidance()
+    }
+    #endif
+
+    /// Publishes position, smoothed heading and remaining route for the map.
+    private func updateMap() {
+        guard let t = tracker else { return }
+        userMapPosition = t.position
+        if let h = topHeading {
+            let target = t.compass.mapHeading(compassDegrees: h)
+            let cur = smoothedMapHeading ?? target
+            let next = smoothedMapHeading == nil ? target : normalizeAngle(cur + normalizeAngle(target - cur) * 0.25)
+            smoothedMapHeading = next
+            userMapHeading = next
+        }
+        if let r = route {
+            var pts = r.positions
+            if !pts.isEmpty { pts[0] = t.position }
+            routePositions = pts
+        }
+    }
+
     private func updateGuidance() {
+        updateMap()
         guard phase == .navigating, let t = tracker, let r = route, let h = topHeading,
               let p = RouteProgress.compute(route: r, position: t.position),
               let g = Guidance.compute(route: r, progress: p, userMapPosition: t.position,

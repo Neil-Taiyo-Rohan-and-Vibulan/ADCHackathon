@@ -1,0 +1,167 @@
+import SwiftUI
+import UIKit
+import TerpFinderCore
+
+/// Google Maps-style floor plan: route, destination pin and the user's position/heading.
+/// `follow` keeps the map centred on the user; panning turns it off. `headingUp` rotates the map so
+/// the walking direction points up (otherwise map +Y is up).
+struct FloorMapView: View {
+    @ObservedObject var session: NavigationSession
+    @Binding var follow: Bool
+    @Binding var headingUp: Bool
+
+    @State private var image: UIImage?
+    @State private var zoom: Double?
+    @State private var freeCenter = Vec2.zero
+    @State private var freeRotation = 0.0
+    @State private var baseZoom: Double?
+    @State private var baseCenter: Vec2?
+
+    private let zoomRange = 3.0...80.0
+
+    var body: some View {
+        GeometryReader { geo in
+            let vp = viewport(size: geo.size)
+            Canvas { ctx, size in draw(ctx, size: size, vp: vp) }
+                .background(Color(white: 0.95))
+                .contentShape(Rectangle())
+                .gesture(panGesture(size: geo.size).simultaneously(with: pinchGesture(size: geo.size)))
+                .onAppear { loadImage(); if zoom == nil { zoom = MapViewport.zoom(fittingMeters: 25, screenWidth: geo.size.width) } }
+                .onChange(of: session.userMapPosition) { _, p in if follow, let p { freeCenter = p } }
+                .onChange(of: session.userMapHeading) { _, h in
+                    if follow, headingUp, let h { freeRotation = MapViewport.headingUpRotation(forMapHeading: h) }
+                }
+                .onChange(of: headingUp) { _, up in
+                    if up, let h = session.userMapHeading { freeRotation = MapViewport.headingUpRotation(forMapHeading: h) }
+                }
+        }
+        .accessibilityLabel("Floor map")
+    }
+
+    // MARK: Viewport
+
+    private func viewport(size: CGSize) -> MapViewport {
+        let z = zoom ?? MapViewport.zoom(fittingMeters: 25, screenWidth: max(size.width, 1))
+        var center = freeCenter
+        var rotation = 0.0
+        if follow {
+            if let p = session.userMapPosition { center = p }
+            if headingUp, let h = session.userMapHeading { rotation = MapViewport.headingUpRotation(forMapHeading: h) }
+            else if headingUp { rotation = freeRotation }
+        } else if headingUp {
+            rotation = freeRotation
+        }
+        return MapViewport(center: center, zoom: z, rotation: rotation, screenWidth: size.width, screenHeight: size.height)
+    }
+
+    // MARK: Gestures
+
+    private func panGesture(size: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 6)
+            .onChanged { g in
+                if baseCenter == nil {
+                    let vp = viewport(size: size)
+                    baseCenter = vp.center
+                    freeCenter = vp.center
+                    freeRotation = vp.rotation
+                    follow = false
+                }
+                guard let base = baseCenter else { return }
+                var vp = viewport(size: size)
+                vp.center = base
+                let delta = Vec2(g.translation.width, -g.translation.height) / vp.zoom
+                freeCenter = base - delta.rotated(by: -vp.rotation)
+            }
+            .onEnded { _ in baseCenter = nil }
+    }
+
+    private func pinchGesture(size: CGSize) -> some Gesture {
+        MagnificationGesture()
+            .onChanged { s in
+                if baseZoom == nil { baseZoom = viewport(size: size).zoom }
+                zoom = min(max((baseZoom ?? 10) * Double(s), zoomRange.lowerBound), zoomRange.upperBound)
+            }
+            .onEnded { _ in baseZoom = nil }
+    }
+
+    // MARK: Drawing
+
+    private func loadImage() {
+        guard image == nil, let floor = session.floor, let url = FloorPlanAssets.imageURL(for: floor) else { return }
+        image = UIImage(contentsOfFile: url.path)
+    }
+
+    private func path(_ pts: [Vec2], _ vp: MapViewport) -> Path {
+        var p = Path()
+        for (i, m) in pts.enumerated() {
+            let s = vp.screenPoint(for: m)
+            let pt = CGPoint(x: s.x, y: s.y)
+            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+        }
+        return p
+    }
+
+    private func draw(_ ctx: GraphicsContext, size: CGSize, vp: MapViewport) {
+        // 1. Floor plan image (or hallway fallback)
+        if let image, let floor = session.floor, let cg = image.cgImage {
+            var c = ctx
+            let o = vp.screenPoint(for: .zero)
+            let k = vp.zoom * floor.scale.metersPerPixel
+            c.translateBy(x: o.x, y: o.y)
+            c.rotate(by: .radians(-vp.rotation))
+            c.scaleBy(x: k, y: k)
+            let rect = CGRect(x: -floor.scale.originXPx, y: -floor.scale.originYPx,
+                              width: Double(cg.width), height: Double(cg.height))
+            c.draw(Image(decorative: cg, scale: 1), in: rect)
+        } else {
+            var p = Path()
+            for seg in session.hallwaySegments where seg.count == 2 {
+                let a = vp.screenPoint(for: seg[0]), b = vp.screenPoint(for: seg[1])
+                p.move(to: CGPoint(x: a.x, y: a.y)); p.addLine(to: CGPoint(x: b.x, y: b.y))
+            }
+            ctx.stroke(p, with: .color(Color(white: 0.78)), style: StrokeStyle(lineWidth: max(6, vp.zoom * 1.5), lineCap: .round, lineJoin: .round))
+        }
+
+        // 2. Planned route
+        if session.plannedRoutePositions.count > 1 {
+            ctx.stroke(path(session.plannedRoutePositions, vp), with: .color(.gray.opacity(0.7)),
+                       style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+        }
+        // 3. Remaining route
+        if session.routePositions.count > 1 {
+            let p = path(session.routePositions, vp)
+            ctx.stroke(p, with: .color(.white.opacity(0.7)), style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
+            ctx.stroke(p, with: .color(Color.terpRed.opacity(0.92)), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+        }
+        // 4. Destination pin
+        if let d = session.destinationPosition {
+            let s = vp.screenPoint(for: d)
+            let r: CGFloat = 10
+            let rect = CGRect(x: s.x - r, y: s.y - r, width: 2 * r, height: 2 * r)
+            ctx.fill(Path(ellipseIn: rect), with: .color(Color.terpRed))
+            ctx.stroke(Path(ellipseIn: rect), with: .color(.white), lineWidth: 3)
+            ctx.fill(Path(ellipseIn: rect.insetBy(dx: 7, dy: 7)), with: .color(.white))
+        }
+        // 5. User marker
+        if let u = session.userMapPosition {
+            let s = vp.screenPoint(for: u)
+            let c = CGPoint(x: s.x, y: s.y)
+            if let h = session.userMapHeading {
+                let a = vp.markerScreenAngle(forMapHeading: h)   // clockwise from up
+                let half = 30 * Double.pi / 180, len = 46.0
+                var cone = Path()
+                cone.move(to: c)
+                for i in 0...8 {
+                    let t = a - half + 2 * half * Double(i) / 8
+                    cone.addLine(to: CGPoint(x: c.x + sin(t) * len, y: c.y - cos(t) * len))
+                }
+                cone.closeSubpath()
+                ctx.fill(cone, with: .color(.blue.opacity(0.28)))
+            }
+            let r: CGFloat = 9
+            let rect = CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)
+            ctx.fill(Path(ellipseIn: rect.insetBy(dx: -3, dy: -3)), with: .color(.white))
+            ctx.fill(Path(ellipseIn: rect), with: .color(.blue))
+        }
+    }
+}

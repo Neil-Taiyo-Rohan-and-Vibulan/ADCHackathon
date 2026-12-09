@@ -14,6 +14,7 @@
 		A10000000000000000000107 /* NavigationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000208 /* NavigationSession.swift */; };
 		A10000000000000000000108 /* NavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000209 /* NavigationView.swift */; };
 		A10000000000000000000109 /* SignScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000020A /* SignScanner.swift */; };
+		A1000000000000000000010A /* FloorMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000020B /* FloorMapView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +26,7 @@
 		A10000000000000000000208 /* NavigationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSession.swift; sourceTree = "<group>"; };
 		A10000000000000000000209 /* NavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationView.swift; sourceTree = "<group>"; };
 		A1000000000000000000020A /* SignScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignScanner.swift; sourceTree = "<group>"; };
+		A1000000000000000000020B /* FloorMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloorMapView.swift; sourceTree = "<group>"; };
 		A10000000000000000000299 /* TerpFinder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TerpFinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -46,6 +48,7 @@
 				A10000000000000000000208 /* NavigationSession.swift */,
 				A10000000000000000000209 /* NavigationView.swift */,
 				A1000000000000000000020A /* SignScanner.swift */,
+				A1000000000000000000020B /* FloorMapView.swift */,
 			);
 			path = Navigation;
 			sourceTree = "<group>";
@@ -188,6 +191,7 @@
 				A10000000000000000000107 /* NavigationSession.swift in Sources */,
 				A10000000000000000000108 /* NavigationView.swift in Sources */,
 				A10000000000000000000109 /* SignScanner.swift in Sources */,
+				A1000000000000000000010A /* FloorMapView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

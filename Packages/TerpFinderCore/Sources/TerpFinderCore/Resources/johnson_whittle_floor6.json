@@ -23,12 +23,12 @@
       "building_id": "jw",
       "floor_number": 6,
       "display_name": "Sixth Floor",
-      "floor_plan_path": "local/jw_floor6.png",
-      "image_width_px": 3199,
-      "image_height_px": 2472,
+      "floor_plan_path": "jw_floor6_plan.png",
+      "image_width_px": 1900,
+      "image_height_px": 2020,
       "meters_per_pixel": 0.046834,
-      "origin_x_px": 800.0,
-      "origin_y_px": 2100.0
+      "origin_x_px": 200.0,
+      "origin_y_px": 2000.0
     }
   ],
   "nodes": [
