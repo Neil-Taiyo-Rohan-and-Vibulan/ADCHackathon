@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import TerpFinderCore
 
-/// Google Maps-style floor plan: route, destination pin and the user's position/heading.
+/// Google Maps-style floor plan: route, turn arrow, destination pin and the user's position on the route.
 /// `follow` keeps the map centred on the user; panning turns it off. `headingUp` rotates the map so
 /// the walking direction points up (otherwise map +Y is up).
 struct FloorMapView: View {
@@ -46,8 +46,11 @@ struct FloorMapView: View {
         var rotation = 0.0
         if follow {
             if let p = session.userMapPosition { center = p }
-            if headingUp, let h = session.userMapHeading { rotation = MapViewport.headingUpRotation(forMapHeading: h) }
-            else if headingUp { rotation = freeRotation }
+            if headingUp, let h = session.userMapHeading {
+                rotation = MapViewport.headingUpRotation(forMapHeading: h)
+                // Like Google Maps: keep the user low on the screen so more of the route ahead is visible.
+                center = center + Vec2.unit(heading: h) * (0.2 * Double(size.height) / z)
+            } else if headingUp { rotation = freeRotation }
         } else if headingUp {
             rotation = freeRotation
         }
@@ -133,6 +136,26 @@ struct FloorMapView: View {
             ctx.stroke(p, with: .color(.white.opacity(0.7)), style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
             ctx.stroke(p, with: .color(Color.terpRed.opacity(0.92)), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
         }
+        // 3b. Google Maps-style white turn arrow through the next corner
+        if session.turnArrow.count >= 2 {
+            let p = path(session.turnArrow, vp)
+            ctx.stroke(p, with: .color(Color(white: 0.2)), style: StrokeStyle(lineWidth: 12, lineCap: .round, lineJoin: .round))
+            ctx.stroke(p, with: .color(.white), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+            let n = session.turnArrow.count
+            let a = vp.screenPoint(for: session.turnArrow[n - 2]), b = vp.screenPoint(for: session.turnArrow[n - 1])
+            let dx = b.x - a.x, dy = b.y - a.y, len = max((dx * dx + dy * dy).squareRoot(), 1e-6)
+            let ux = dx / len, uy = dy / len
+            func head(_ k: Double) -> Path {
+                var h = Path()
+                h.move(to: CGPoint(x: b.x + ux * 10 * k, y: b.y + uy * 10 * k))
+                h.addLine(to: CGPoint(x: b.x - ux * 8 * k - uy * 12 * k, y: b.y - uy * 8 * k + ux * 12 * k))
+                h.addLine(to: CGPoint(x: b.x - ux * 8 * k + uy * 12 * k, y: b.y - uy * 8 * k - ux * 12 * k))
+                h.closeSubpath()
+                return h
+            }
+            ctx.fill(head(1.35), with: .color(Color(white: 0.2)))
+            ctx.fill(head(1.0), with: .color(.white))
+        }
         // 4. Destination pin
         if let d = session.destinationPosition {
             let s = vp.screenPoint(for: d)
@@ -142,26 +165,21 @@ struct FloorMapView: View {
             ctx.stroke(Path(ellipseIn: rect), with: .color(.white), lineWidth: 3)
             ctx.fill(Path(ellipseIn: rect.insetBy(dx: 7, dy: 7)), with: .color(.white))
         }
-        // 5. User marker
+        // 5. User marker: blue navigation chevron pointing along the route
         if let u = session.userMapPosition {
-            let s = vp.screenPoint(for: u)
-            let c = CGPoint(x: s.x, y: s.y)
-            if let h = session.userMapHeading {
-                let a = vp.markerScreenAngle(forMapHeading: h)   // clockwise from up
-                let half = 30 * Double.pi / 180, len = 46.0
-                var cone = Path()
-                cone.move(to: c)
-                for i in 0...8 {
-                    let t = a - half + 2 * half * Double(i) / 8
-                    cone.addLine(to: CGPoint(x: c.x + sin(t) * len, y: c.y - cos(t) * len))
-                }
-                cone.closeSubpath()
-                ctx.fill(cone, with: .color(.blue.opacity(0.28)))
-            }
-            let r: CGFloat = 9
-            let rect = CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)
-            ctx.fill(Path(ellipseIn: rect.insetBy(dx: -3, dy: -3)), with: .color(.white))
-            ctx.fill(Path(ellipseIn: rect), with: .color(.blue))
+            let sp = vp.screenPoint(for: u)
+            let c = CGPoint(x: sp.x, y: sp.y)
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - 17, y: c.y - 17, width: 34, height: 34)), with: .color(.white))
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - 17, y: c.y - 17, width: 34, height: 34)), with: .color(.blue.opacity(0.15)))
+            let a = vp.markerScreenAngle(forMapHeading: session.userMapHeading ?? 0)   // clockwise from up
+            func pt(_ r: Double, _ t: Double) -> CGPoint { CGPoint(x: c.x + sin(a + t) * r, y: c.y - cos(a + t) * r) }
+            var chevron = Path()
+            chevron.move(to: pt(14, 0))
+            chevron.addLine(to: pt(12, 2.4))
+            chevron.addLine(to: pt(5, .pi))
+            chevron.addLine(to: pt(12, -2.4))
+            chevron.closeSubpath()
+            ctx.fill(chevron, with: .color(.blue))
         }
     }
 }

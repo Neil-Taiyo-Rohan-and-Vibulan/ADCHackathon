@@ -1,7 +1,7 @@
 import SwiftUI
 import TerpFinderCore
 
-/// Scan the door sign of the room you're next to, then follow the Find My-style arrow
+/// Scan the door sign of the room you're next to, then follow the route on the floor map
 /// (phone held flat, top of the phone pointing where you walk).
 struct NavigationView: View {
     @StateObject private var session: NavigationSession
@@ -107,42 +107,53 @@ struct NavigationView: View {
         }
     }
 
+    /// Google Maps-style instruction card: turn icon, distance to the turn, instruction, total remaining.
     private var banner: some View {
         VStack(spacing: 4) {
-            HStack(spacing: 12) {
-                if session.phase == .navigating {
-                    Image(systemName: "arrow.up")
-                        .font(.system(size: 30, weight: .bold))
-                        .foregroundStyle(session.isFacingTarget ? Color.green : Color.terpRed)
-                        .rotationEffect(.radians(-session.displayedBearing))
-                        .frame(width: 44, height: 44)
-                        .accessibilityHidden(true)
-                }
+            HStack(spacing: 14) {
+                Image(systemName: session.phase == .arrived ? "checkmark.circle.fill" : Self.icon(session.maneuverKind))
+                    .font(.system(size: 34, weight: .bold))
+                    .frame(width: 48, height: 48)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(session.phase == .arrived ? "Arrived" : session.maneuverText).font(.headline)
-                    Text(session.destinationTitle).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    if session.phase == .navigating, let d = session.maneuverDistance {
+                        Text("\(d) m").font(.title.bold().monospacedDigit())
+                    }
+                    Text(session.phase == .arrived ? "Arrived at \(session.destination.roomNumber)" : session.maneuverText)
+                        .font(.headline)
                 }
                 Spacer()
-                if session.phase == .navigating {
-                    Text("\(session.remainingMeters) m").font(.title2.bold().monospacedDigit())
-                }
             }
-            if let toast = session.toast { Text(toast).font(.caption.bold()).foregroundStyle(.secondary) }
-            if session.compassNeedsCalibration {
-                Text("Compass calibrating: move the phone in a figure 8").font(.caption.bold()).foregroundStyle(.orange)
+            .foregroundStyle(.white)
+            HStack {
+                Text(session.destinationTitle).lineLimit(1)
+                Spacer()
+                if session.phase == .navigating { Text("\(session.remainingMeters) m left").monospacedDigit() }
             }
+            .font(.subheadline)
+            .foregroundStyle(.white.opacity(0.85))
+            if let toast = session.toast { Text(toast).font(.caption.bold()).foregroundStyle(.white) }
         }
-        .padding(12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .padding(14)
+        .background(Color(red: 0.06, green: 0.45, blue: 0.29), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private static func icon(_ k: ManeuverKind) -> String {
+        switch k {
+        case .left: return "arrow.turn.up.left"
+        case .slightLeft: return "arrow.up.left"
+        case .right: return "arrow.turn.up.right"
+        case .slightRight: return "arrow.up.right"
+        case .uTurn: return "arrow.uturn.down"
+        case .arrive: return "mappin.circle.fill"
+        case .depart: return "figure.walk"
+        case .straight: return "arrow.up"
+        }
     }
 
     private var mapControls: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 4) {
-                if let room = session.alignRoom {
-                    Button("Align: point at \(room.roomNumber)") { session.align() }
-                        .font(.caption).buttonStyle(.bordered)
-                }
                 Text(session.debugText).font(.system(size: 9).monospaced()).foregroundStyle(.secondary)
             }
             Spacer()
@@ -156,7 +167,7 @@ struct NavigationView: View {
                     Image(systemName: headingUp ? "location.north.line.fill" : "location.north.fill").frame(width: 40, height: 40)
                 }
                 .background(.regularMaterial, in: Circle())
-                .accessibilityLabel(headingUp ? "Switch to north up" : "Switch to heading up")
+                .accessibilityLabel(headingUp ? "Switch to north up" : "Switch to route up")
             }
         }
     }
@@ -204,11 +215,18 @@ struct RoomPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List(filtered) { room in
-                Button("\(room.roomNumber) · \(room.displayName)") { onPick(room) }
-                    .foregroundStyle(.primary)
+            List {
+                // Plain search field (not .searchable): with .searchable active, dismissing the sheet only ended the search.
+                TextField("Search rooms", text: $query)
+                    .textFieldStyle(.roundedBorder)
+                    .keyboardType(.numbersAndPunctuation)
+                    .autocorrectionDisabled()
+                    .listRowSeparator(.hidden)
+                ForEach(filtered) { room in
+                    Button("\(room.roomNumber) · \(room.displayName)") { onPick(room) }
+                        .foregroundStyle(.primary)
+                }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search rooms")
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
