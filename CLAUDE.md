@@ -1,4 +1,4 @@
-# TerpFinder: Claude instructions
+# Room Radar: Claude instructions
 
 Native iOS 17+ indoor navigation for one verified floor (Toll Physics). Full spec: `SPECIFICATION.md` (read only the sections you need).
 
