@@ -18,9 +18,17 @@ import json, math, os
 MEASURED_WW_METERS = 159.8 * 0.3048   # west corridor ww_n -> wj
 MAX_ROOM_DISTANCE_M = 9.0
 
+# --- Floor image: stitched + recoloured UMD Facilities viewer screenshots (jw_floor6_fm.png) ------------
+# Registration (least squares of corridor centre-lines; see docs): FM stitched px = FM_S * plan_px + (FM_TX, FM_TY),
+# then crop at (FM_CROP) and upscale by FM_UP. Node metre coordinates are still traced in plan px and do not change.
+FM_S, FM_TX, FM_TY = 1.01666179, -404.49238915, -2.66086095
+FM_CROP, FM_UP, FM_SIZE = (374.0, 87.0), 1.5, (2424, 3138)
+
 # --- Hallway skeleton (plan px) --------------------------------------------------------------------
-P = {"ww_n": (962, 285), "wj": (962, 1325), "w_end": (870, 1325),
-     "lounge_w": (1585, 1325), "lounge_e": (1790, 1285), "ej": (2158, 1285), "s_end": (2158, 1960)}
+# East hallway (6194) is collinear with the middle corridor (confirmed on the UMD Facilities plan); the
+# middle corridor's west end stops at 6220 (w_end moved 2 m east from the first trace).
+P = {"ww_n": (962, 285), "wj": (962, 1325), "w_end": (913, 1325),
+     "lounge_w": (1585, 1325), "lounge_e": (1790, 1325), "ej": (2158, 1325), "s_end": (2158, 1960)}
 HALLS = [("ww_n", "wj"), ("w_end", "wj"), ("wj", "lounge_w"), ("lounge_w", "lounge_e"),
          ("lounge_e", "ej"), ("ej", "s_end")]
 
@@ -118,8 +126,10 @@ def main():
                   "checksum": None, "publication_status": "draft", "created_at": "2026-12-08T00:00:00Z", "published_at": None},
       "building": {"id": "jw", "campus_code": "435", "name": "Johnson-Whittle Hall"},
       "floors": [{"id": F, "building_id": "jw", "floor_number": 6, "display_name": "Sixth Floor",
-                  "floor_plan_path": "jw_floor6_plan.png", "image_width_px": 1900, "image_height_px": 2020,
-                  "meters_per_pixel": round(mpp, 6), "origin_x_px": ox - 600.0, "origin_y_px": oy - 100.0}],
+                  "floor_plan_path": "jw_floor6_fm.png", "image_width_px": FM_SIZE[0], "image_height_px": FM_SIZE[1],
+                  "meters_per_pixel": round(mpp / (FM_S * FM_UP), 6),
+                  "origin_x_px": round(FM_UP * (FM_S * ox + FM_TX - FM_CROP[0]), 2),
+                  "origin_y_px": round(FM_UP * (FM_S * oy + FM_TY - FM_CROP[1]), 2)}],
       "nodes": [{"id": f"jw6-n-{k}", "floor_id": F, "x_meters": r3(v[0]), "y_meters": r3(v[1]), "node_type": types[k]}
                 for k, v in pos.items()],
       "edges": [{"id": f"jw6-e-{a}-{b}", "from_node_id": f"jw6-n-{a}", "to_node_id": f"jw6-n-{b}",

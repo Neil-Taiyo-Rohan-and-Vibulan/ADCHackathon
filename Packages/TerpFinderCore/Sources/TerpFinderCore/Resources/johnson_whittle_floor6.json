@@ -23,12 +23,12 @@
       "building_id": "jw",
       "floor_number": 6,
       "display_name": "Sixth Floor",
-      "floor_plan_path": "jw_floor6_plan.png",
-      "image_width_px": 1900,
-      "image_height_px": 2020,
-      "meters_per_pixel": 0.046834,
-      "origin_x_px": 200.0,
-      "origin_y_px": 2000.0
+      "floor_plan_path": "jw_floor6_fm.png",
+      "image_width_px": 2424,
+      "image_height_px": 3138,
+      "meters_per_pixel": 0.030711,
+      "origin_x_px": 52.26,
+      "origin_y_px": 3067.99
     }
   ],
   "nodes": [
@@ -49,7 +49,7 @@
     {
       "id": "jw6-n-w_end",
       "floor_id": "jw-floor-6",
-      "x_meters": 3.278,
+      "x_meters": 5.292,
       "y_meters": 36.296,
       "node_type": "corner"
     },
@@ -64,14 +64,14 @@
       "id": "jw6-n-lounge_e",
       "floor_id": "jw-floor-6",
       "x_meters": 46.365,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "corner"
     },
     {
       "id": "jw6-n-ej",
       "floor_id": "jw-floor-6",
       "x_meters": 63.6,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "intersection"
     },
     {
@@ -257,13 +257,6 @@
       "node_type": "doorway"
     },
     {
-      "id": "jw6-n-door-6224",
-      "floor_id": "jw-floor-6",
-      "x_meters": 3.747,
-      "y_meters": 36.296,
-      "node_type": "doorway"
-    },
-    {
       "id": "jw6-n-door-6227",
       "floor_id": "jw-floor-6",
       "x_meters": 14.284,
@@ -406,99 +399,99 @@
     {
       "id": "jw6-n-door-6101",
       "floor_id": "jw-floor-6",
-      "x_meters": 42.338,
-      "y_meters": 37.384,
+      "x_meters": 41.682,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6196",
       "floor_id": "jw-floor-6",
-      "x_meters": 38.498,
-      "y_meters": 36.634,
+      "x_meters": 39.34,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6197",
       "floor_id": "jw-floor-6",
-      "x_meters": 41.205,
-      "y_meters": 37.162,
+      "x_meters": 42.15,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6101A",
       "floor_id": "jw-floor-6",
       "x_meters": 47.302,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6105",
       "floor_id": "jw-floor-6",
       "x_meters": 48.707,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6109",
       "floor_id": "jw-floor-6",
       "x_meters": 51.985,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6111",
       "floor_id": "jw-floor-6",
       "x_meters": 55.498,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6113",
       "floor_id": "jw-floor-6",
       "x_meters": 59.01,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6115",
       "floor_id": "jw-floor-6",
       "x_meters": 62.289,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6108",
       "floor_id": "jw-floor-6",
       "x_meters": 50.58,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6110",
       "floor_id": "jw-floor-6",
       "x_meters": 55.03,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6122",
       "floor_id": "jw-floor-6",
-      "x_meters": 63.6,
-      "y_meters": 30.442,
+      "x_meters": 57.137,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6112",
       "floor_id": "jw-floor-6",
       "x_meters": 57.605,
-      "y_meters": 38.169,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
       "id": "jw6-n-door-6118",
       "floor_id": "jw-floor-6",
-      "x_meters": 63.6,
-      "y_meters": 31.847,
+      "x_meters": 59.01,
+      "y_meters": 36.296,
       "node_type": "doorway"
     },
     {
@@ -893,20 +886,10 @@
       "is_active": true
     },
     {
-      "id": "jw6-e-w_end-door-6224",
+      "id": "jw6-e-w_end-door-6218",
       "from_node_id": "jw6-n-w_end",
-      "to_node_id": "jw6-n-door-6224",
-      "weight_meters": 0.469,
-      "edge_type": "hallway",
-      "bidirectional": true,
-      "accessibility_status": "unknown",
-      "is_active": true
-    },
-    {
-      "id": "jw6-e-door-6224-door-6218",
-      "from_node_id": "jw6-n-door-6224",
       "to_node_id": "jw6-n-door-6218",
-      "weight_meters": 3.748,
+      "weight_meters": 2.202,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
@@ -1116,37 +1099,37 @@
       "id": "jw6-e-lounge_w-door-6196",
       "from_node_id": "jw6-n-lounge_w",
       "to_node_id": "jw6-n-door-6196",
-      "weight_meters": 1.767,
+      "weight_meters": 2.577,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw6-e-door-6196-door-6197",
+      "id": "jw6-e-door-6196-door-6101",
       "from_node_id": "jw6-n-door-6196",
-      "to_node_id": "jw6-n-door-6197",
-      "weight_meters": 2.759,
-      "edge_type": "hallway",
-      "bidirectional": true,
-      "accessibility_status": "unknown",
-      "is_active": true
-    },
-    {
-      "id": "jw6-e-door-6197-door-6101",
-      "from_node_id": "jw6-n-door-6197",
       "to_node_id": "jw6-n-door-6101",
-      "weight_meters": 1.156,
+      "weight_meters": 2.343,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
       "is_active": true
     },
     {
-      "id": "jw6-e-door-6101-lounge_e",
+      "id": "jw6-e-door-6101-door-6197",
       "from_node_id": "jw6-n-door-6101",
+      "to_node_id": "jw6-n-door-6197",
+      "weight_meters": 0.469,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw6-e-door-6197-lounge_e",
+      "from_node_id": "jw6-n-door-6197",
       "to_node_id": "jw6-n-lounge_e",
-      "weight_meters": 4.104,
+      "weight_meters": 4.216,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
@@ -1213,10 +1196,20 @@
       "is_active": true
     },
     {
-      "id": "jw6-e-door-6111-door-6112",
+      "id": "jw6-e-door-6111-door-6122",
       "from_node_id": "jw6-n-door-6111",
+      "to_node_id": "jw6-n-door-6122",
+      "weight_meters": 1.64,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw6-e-door-6122-door-6112",
+      "from_node_id": "jw6-n-door-6122",
       "to_node_id": "jw6-n-door-6112",
-      "weight_meters": 2.109,
+      "weight_meters": 0.469,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
@@ -1233,8 +1226,18 @@
       "is_active": true
     },
     {
-      "id": "jw6-e-door-6113-door-6115",
+      "id": "jw6-e-door-6113-door-6118",
       "from_node_id": "jw6-n-door-6113",
+      "to_node_id": "jw6-n-door-6118",
+      "weight_meters": 0.011,
+      "edge_type": "hallway",
+      "bidirectional": true,
+      "accessibility_status": "unknown",
+      "is_active": true
+    },
+    {
+      "id": "jw6-e-door-6118-door-6115",
+      "from_node_id": "jw6-n-door-6118",
       "to_node_id": "jw6-n-door-6115",
       "weight_meters": 3.279,
       "edge_type": "hallway",
@@ -1256,7 +1259,7 @@
       "id": "jw6-e-ej-door-6119",
       "from_node_id": "jw6-n-ej",
       "to_node_id": "jw6-n-door-6119",
-      "weight_meters": 3.514,
+      "weight_meters": 1.64,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
@@ -1273,30 +1276,10 @@
       "is_active": true
     },
     {
-      "id": "jw6-e-door-6121-door-6118",
+      "id": "jw6-e-door-6121-door-6123",
       "from_node_id": "jw6-n-door-6121",
-      "to_node_id": "jw6-n-door-6118",
-      "weight_meters": 1.406,
-      "edge_type": "hallway",
-      "bidirectional": true,
-      "accessibility_status": "unknown",
-      "is_active": true
-    },
-    {
-      "id": "jw6-e-door-6118-door-6122",
-      "from_node_id": "jw6-n-door-6118",
-      "to_node_id": "jw6-n-door-6122",
-      "weight_meters": 1.406,
-      "edge_type": "hallway",
-      "bidirectional": true,
-      "accessibility_status": "unknown",
-      "is_active": true
-    },
-    {
-      "id": "jw6-e-door-6122-door-6123",
-      "from_node_id": "jw6-n-door-6122",
       "to_node_id": "jw6-n-door-6123",
-      "weight_meters": 0.469,
+      "weight_meters": 3.279,
       "edge_type": "hallway",
       "bidirectional": true,
       "accessibility_status": "unknown",
@@ -1702,7 +1685,7 @@
       "floor_id": "jw-floor-6",
       "room_number": "6224",
       "display_name": "ADA Bathroom",
-      "doorway_node_id": "jw6-n-door-6224",
+      "doorway_node_id": "jw6-n-w_end",
       "is_public": true,
       "sign_facing_degrees": 90.0
     },
@@ -1713,7 +1696,7 @@
       "display_name": "ADA Bathroom",
       "doorway_node_id": "jw6-n-w_end",
       "is_public": true,
-      "sign_facing_degrees": 90.0
+      "sign_facing_degrees": 180.0
     },
     {
       "id": "jw6-r-6227",
@@ -1911,7 +1894,7 @@
       "display_name": "Floor Lounge",
       "doorway_node_id": "jw6-n-door-6101",
       "is_public": true,
-      "sign_facing_degrees": 101.0
+      "sign_facing_degrees": 90.0
     },
     {
       "id": "jw6-r-6196",
@@ -1920,7 +1903,7 @@
       "display_name": "Elevator",
       "doorway_node_id": "jw6-n-door-6196",
       "is_public": true,
-      "sign_facing_degrees": -79.0
+      "sign_facing_degrees": -90.0
     },
     {
       "id": "jw6-r-6197",
@@ -1929,7 +1912,7 @@
       "display_name": "Elevator",
       "doorway_node_id": "jw6-n-door-6197",
       "is_public": true,
-      "sign_facing_degrees": -79.0
+      "sign_facing_degrees": -90.0
     },
     {
       "id": "jw6-r-6101A",
@@ -1992,7 +1975,7 @@
       "display_name": "Study Room",
       "doorway_node_id": "jw6-n-ej",
       "is_public": true,
-      "sign_facing_degrees": 0.0
+      "sign_facing_degrees": 90.0
     },
     {
       "id": "jw6-r-6108",
@@ -2019,7 +2002,7 @@
       "display_name": "Housekeeping",
       "doorway_node_id": "jw6-n-door-6122",
       "is_public": true,
-      "sign_facing_degrees": -180.0
+      "sign_facing_degrees": -90.0
     },
     {
       "id": "jw6-r-6112",
@@ -2037,7 +2020,7 @@
       "display_name": "ADA Bathroom",
       "doorway_node_id": "jw6-n-door-6118",
       "is_public": true,
-      "sign_facing_degrees": -180.0
+      "sign_facing_degrees": -90.0
     },
     {
       "id": "jw6-r-6119",

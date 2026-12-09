@@ -20,6 +20,7 @@ final class FloorPlanAssetsTests: XCTestCase {
         let ds = try loadJW()
         let floor = try XCTUnwrap(ds.floors.first)
         let url = try XCTUnwrap(FloorPlanAssets.imageURL(for: floor))
+        XCTAssertEqual(url.lastPathComponent, "jw_floor6_fm.png")
         let (w, h) = try pngSize(url)
         XCTAssertEqual(w, Int(floor.imageWidthPx))
         XCTAssertEqual(h, Int(floor.imageHeightPx))

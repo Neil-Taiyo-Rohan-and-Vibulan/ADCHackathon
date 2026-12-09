@@ -1,7 +1,7 @@
 import Foundation
 
 /// Bundled floor-plan images. A floor's image is the package resource named by the last path component of
-/// its `floor_plan_path` (e.g. "jw_floor6_plan.png"). Map <-> image pixels: `floor.scale` (FloorPlanScale).
+/// its `floor_plan_path` (e.g. "jw_floor6_fm.png"). Map <-> image pixels: `floor.scale` (FloorPlanScale).
 public enum FloorPlanAssets {
     public static func imageURL(for floor: Floor) -> URL? {
         let name = (floor.floorPlanPath as NSString).lastPathComponent

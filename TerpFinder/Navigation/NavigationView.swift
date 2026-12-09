@@ -7,6 +7,7 @@ struct NavigationView: View {
     @StateObject private var session: NavigationSession
     @Environment(\.dismiss) private var dismiss
     @State private var showRoomPicker = false
+    @State private var pickedRoom: Room?
     @State private var follow = true
     @State private var headingUp = true
 
@@ -27,12 +28,18 @@ struct NavigationView: View {
                 arrowScreen
             }
         }
+        .preferredColorScheme(.dark)
+        .tint(Color.umdRed)
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true; session.start() }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false; session.stop() }
-        .sheet(isPresented: $showRoomPicker) {
+        // Apply the picked room only after the sheet has fully closed: switching screens while the sheet
+        // is still up left it stuck open.
+        .sheet(isPresented: $showRoomPicker, onDismiss: {
+            if let room = pickedRoom { pickedRoom = nil; session.setStart(room) }
+        }) {
             RoomPickerSheet(title: "I'm at room…", rooms: session.floorRooms) { room in
+                pickedRoom = room
                 showRoomPicker = false
-                session.setStart(room)
             }
         }
     }
@@ -56,7 +63,7 @@ struct NavigationView: View {
                 CameraPreview(session: session.scanner.session).ignoresSafeArea()
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(style: StrokeStyle(lineWidth: 3, dash: [10, 8]))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.umdGold)
                     .frame(width: 260, height: 160)
                     .accessibilityHidden(true)
             }
@@ -66,23 +73,24 @@ struct NavigationView: View {
                     Text("Face the door of the room you're next to and point the camera at its number sign")
                         .font(.subheadline).multilineTextAlignment(.center)
                     if !session.lastReadText.isEmpty {
-                        Text("Camera reads: \(session.lastReadText)").font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        Text("Camera reads: \(session.lastReadText)").font(.caption).foregroundStyle(Color(hex: 0xC9CDD3)).lineLimit(2)
                     }
                 }
+                .foregroundStyle(.white)
                 .padding(12)
                 .frame(maxWidth: .infinity)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                .background(Color.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 14))
                 Spacer()
                 HStack {
                     Button("Pick room manually") { showRoomPicker = true }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryButtonStyle())
                     Button(session.startRoom == nil ? "Cancel" : "Back") {
                         if session.startRoom == nil { dismiss() } else { session.cancelRescan() }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SecondaryButtonStyle())
                 }
                 .padding(12)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                .background(Color.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 14))
             }
             .padding()
         }
@@ -114,6 +122,7 @@ struct NavigationView: View {
                 Image(systemName: session.phase == .arrived ? "checkmark.circle.fill" : Self.icon(session.maneuverKind))
                     .font(.system(size: 34, weight: .bold))
                     .frame(width: 48, height: 48)
+                    .foregroundStyle(Color.umdGold)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     if session.phase == .navigating, let d = session.maneuverDistance {
@@ -131,11 +140,11 @@ struct NavigationView: View {
                 if session.phase == .navigating { Text("\(session.remainingMeters) m left").monospacedDigit() }
             }
             .font(.subheadline)
-            .foregroundStyle(.white.opacity(0.85))
-            if let toast = session.toast { Text(toast).font(.caption.bold()).foregroundStyle(.white) }
+            .foregroundStyle(Color(hex: 0xC9CDD3))
+            if let toast = session.toast { Text(toast).font(.caption.bold()).foregroundStyle(Color.umdGold) }
         }
         .padding(14)
-        .background(Color(red: 0.06, green: 0.45, blue: 0.29), in: RoundedRectangle(cornerRadius: 16))
+        .background(Color.black.opacity(0.9), in: RoundedRectangle(cornerRadius: 16))
     }
 
     private static func icon(_ k: ManeuverKind) -> String {
@@ -154,19 +163,21 @@ struct NavigationView: View {
     private var mapControls: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(session.debugText).font(.system(size: 9).monospaced()).foregroundStyle(.secondary)
+                Text(session.debugText).font(.system(size: 9).monospaced()).foregroundStyle(Color(hex: 0x8A8F98))
             }
             Spacer()
             VStack(spacing: 8) {
                 if !follow {
                     Button { follow = true } label: { Image(systemName: "location.fill").frame(width: 40, height: 40) }
-                        .background(.regularMaterial, in: Circle())
+                        .foregroundStyle(Color.umdGold)
+                        .background(Color.black.opacity(0.85), in: Circle())
                         .accessibilityLabel("Recenter")
                 }
                 Button { headingUp.toggle() } label: {
                     Image(systemName: headingUp ? "location.north.line.fill" : "location.north.fill").frame(width: 40, height: 40)
                 }
-                .background(.regularMaterial, in: Circle())
+                .foregroundStyle(.white)
+                .background(Color.black.opacity(0.85), in: Circle())
                 .accessibilityLabel(headingUp ? "Switch to north up" : "Switch to route up")
             }
         }
@@ -175,28 +186,48 @@ struct NavigationView: View {
     private var bottomBar: some View {
         HStack {
             if session.phase == .navigating {
-                Button("Rescan sign") { session.rescan() }.buttonStyle(.bordered)
+                Button("Rescan sign") { session.rescan() }.buttonStyle(SecondaryButtonStyle())
                 Button("I'm at…") { showRoomPicker = true }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SecondaryButtonStyle())
                     .accessibilityLabel("Set my current room")
             }
-            Button(session.phase == .arrived ? "Done" : "End") { dismiss() }.buttonStyle(.borderedProminent)
+            Button(session.phase == .arrived ? "Done" : "End") { dismiss() }.buttonStyle(PrimaryButtonStyle())
         }
         .padding(10)
         .frame(maxWidth: .infinity)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .background(Color.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 14))
     }
 
     private var arrivedCard: some View {
         VStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(.green)
-            Text("You've arrived at \(session.destination.roomNumber)").font(.title2.bold()).multilineTextAlignment(.center)
-            Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
-            Button("Not here yet? Set my room") { showRoomPicker = true }.buttonStyle(.bordered)
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(Color.umdGold)
+            Text("You've arrived at \(session.destination.roomNumber)").font(.title2.bold()).foregroundStyle(.white).multilineTextAlignment(.center)
+            Button("Done") { dismiss() }.buttonStyle(PrimaryButtonStyle())
+            Button("Not here yet? Set my room") { showRoomPicker = true }.buttonStyle(SecondaryButtonStyle())
         }
         .padding(20)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+        .background(Color(hex: 0x111111), in: RoundedRectangle(cornerRadius: 18))
         .padding(30)
+    }
+}
+
+/// UMD red primary action, white text.
+struct PrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline).foregroundStyle(.white)
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .background(Color.umdRed.opacity(configuration.isPressed ? 0.75 : 1), in: Capsule())
+    }
+}
+
+/// Dark gray secondary action, white text.
+struct SecondaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(Color(hex: configuration.isPressed ? 0x4A4D54 : 0x2C2E33), in: Capsule())
     }
 }
 
