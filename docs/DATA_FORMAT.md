@@ -11,12 +11,14 @@ Top-level keys:
 - `nodes[]`
 - `edges[]`
 - `rooms[]`
-- `checkpoints[]`
-- `localization_zones[]`
-- `spatial_maps[]`
-- `reference_images[]`
+- `notice` (optional warning shown in the UI)
 
-Field lists follow the spec's DATABASE section.
+Floors may also carry `magnetic_north_map_heading_degrees` (optional): the map heading of magnetic north,
+degrees counter-clockwise from +X. When absent the app assumes a north-up plan (101°: 90° plus Maryland's
+~11° west declination) and corrects the rest while the user walks.
+
+(2026-12-08: sign checkpoints, localization zones, spatial maps and reference images were removed with
+ARKit. Old files that still contain those keys decode fine; the keys are ignored.)
 
 Key rules (enforced by `DatasetValidator`):
 - **IDs:** strings, unique per entity type (UUID strings in Supabase).
@@ -27,14 +29,8 @@ Key rules (enforced by `DatasetValidator`):
   - cross-floor edges must be `staircase` or `elevator`
 - **Rooms:**
   - `room_number` is a string, so leading zeros are kept
-  - it must be unique per floor after normalization
+  - it must be unique per floor (case-insensitive)
   - the doorway node must be on the same floor
-- **Checkpoints:**
-  - `normalized_sign_text == SignText.normalize(sign_text)`
-  - the node and room must be on the same floor
-  - `scan_x/y` and `expected_heading` are the user's **standing** pose
-- **Zones:** at least 3 finite polygon vertices.
-- **Spatial maps:** `sha256_checksum` is 64 lowercase hex characters. The transform direction is map → AR.
 - **Synthetic data:** `is_synthetic: true` datasets must have names that say they are not real.
 
 Enum values:

@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-08: pivot to camera-free tracking
+- Removed ARKit, RealityKit, Vision, sign OCR, wall/two-sign/turn calibration, the Phase 0 probe and the
+  checkpoint/zone/spatial-map/reference-image data. Field tests showed AR calibration pointing 45–90° off.
+- New: step detection + compass (phone flat) + hallway-graph map matching + corner snapping + compass
+  self-correction (see ARCHITECTURE.md). Home screen: Building, Starting room, Destination.
+- J-W floor 1 scale now from a measured corridor (west wing 159.8 ft on the UMD Facilities plan tool).
+- Core tests: 30/30 on the Mac host. Not yet tested walking in the building.
+- **Next:** Johnson-Whittle floor 6 dataset — needs the floor 6 plan with room numbers (the FM measurements
+  give the corridor lengths: 159.8, 128.5, 60.5, 94.4 ft). Then a walking test.
+
 ## Phase 0: environment and feasibility (in progress, awaiting human device tests)
 
 **Environment (verified 2026-12-05 on the Claude Mac)**
