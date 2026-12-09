@@ -1,4 +1,4 @@
-TERPFINDER — MASTER IMPLEMENTATION SPECIFICATION AND AGENT WORKFLOW
+Room Radar — MASTER IMPLEMENTATION SPECIFICATION AND AGENT WORKFLOW
 
 ROLE AND GOAL
 Act as lead engineer for four UMD CS students with no Swift experience, several days or weeks, one Mac running Claude Code, and multiple Macs/iPhones for testing. Build a real native iPhone indoor navigation app for one verified publicly navigable floor of John S. Toll Physics Building. Scale to additional buildings through data, not code changes. Use existing classroom signs, AR tracking, optional previously captured spatial maps and reference imagery; no installed hardware. Preserve a reliable checkpoint-based MVP even if experimental automatic localization fails.
