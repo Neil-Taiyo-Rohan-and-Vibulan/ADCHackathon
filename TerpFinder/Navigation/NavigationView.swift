@@ -16,7 +16,9 @@ struct NavigationView: View {
     }
 
     var body: some View {
-        Group {
+        // ZStack (not Group): modifiers on a Group apply to each child, so onAppear/onDisappear would fire again
+        // whenever the scan screen swaps to the map, stopping ARKit and the motion updates mid-trip.
+        ZStack {
             if let msg = session.unavailableMessage {
                 VStack(spacing: 16) {
                     Text(msg).font(.title3.bold()).foregroundStyle(.orange).multilineTextAlignment(.center)
@@ -112,7 +114,25 @@ struct NavigationView: View {
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
             if session.phase == .arrived { arrivedCard }
+            if case .stairs(let toFloor, let goingDown) = session.phase { stairsCard(toFloor: toFloor, goingDown: goingDown) }
         }
+    }
+
+    /// Paused between floors: take the stairs; the barometer continues automatically on the new floor.
+    private func stairsCard(toFloor: String, goingDown: Bool) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: goingDown ? "figure.stairs" : "figure.stairs")
+                .font(.system(size: 64)).foregroundStyle(Color.umdGold)
+                .scaleEffect(x: goingDown ? -1 : 1, y: 1)
+            Text("Take the stairs \(goingDown ? "down" : "up") to \(toFloor)")
+                .font(.title2.bold()).foregroundStyle(.white).multilineTextAlignment(.center)
+            Text("Navigation is paused. It continues automatically when you reach \(toFloor).")
+                .font(.subheadline).foregroundStyle(Color(hex: 0xC9CDD3)).multilineTextAlignment(.center)
+            Button("I'm on \(toFloor)") { session.finishStairs() }.buttonStyle(PrimaryButtonStyle())
+        }
+        .padding(20)
+        .background(Color(hex: 0x111111), in: RoundedRectangle(cornerRadius: 18))
+        .padding(30)
     }
 
     /// Google Maps-style instruction card: turn icon, distance to the turn, instruction, total remaining.
@@ -141,6 +161,9 @@ struct NavigationView: View {
             }
             .font(.subheadline)
             .foregroundStyle(Color(hex: 0xC9CDD3))
+            if let legs = session.legLabel {
+                Text(legs).font(.caption.bold().monospaced()).foregroundStyle(Color(hex: 0xC9CDD3))
+            }
             if let toast = session.toast { Text(toast).font(.caption.bold()).foregroundStyle(Color.umdGold) }
         }
         .padding(14)

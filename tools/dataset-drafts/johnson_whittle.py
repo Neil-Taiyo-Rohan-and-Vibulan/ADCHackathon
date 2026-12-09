@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""DRAFT dataset for Johnson-Whittle Hall, floor 6 (UMD bldg 435), generated from the floor plan.
+"""DRAFT dataset for Johnson-Whittle Hall, floors 5 and 6 (UMD bldg 435), generated from the floor plans.
+
+Floors 5 and 6 share one hallway skeleton and one metre frame (the building stacks; the UMD Facilities plans show
+identical corridors, the same room-number pattern 6xxx <-> 5xxx and the same measured corridor lengths 159.9/184.8/98.8 ft
+vs 159.8/189/98 ft on floor 6). Every floor-6 room has a floor-5 counterpart, verified number by number against the floor-5
+UMD Facilities screenshots; floor 5 has no extra rooms. The stair doors 6290<->5290 and 6190<->5190 are joined by
+staircase edges (12 m, accessibility unknown). Elevators (x196/x197) are rooms only.
+
+Floor 6 source (original docstring):
 
 Source: Residential Facilities "Sixth Floor Plan, Small Scales - Reference Only" (15 Sept 2021), rendered with
 PDFKit at 3199 x 2472 px (page rotation applied, north up). The plan is N.T.S., so the scale comes from corridor
@@ -11,7 +19,7 @@ Hand-traced: hallway centre-lines (HALLS) and a point inside each room (ROOMS). 
 room's door node is its projection onto the nearest hallway, and the direction you face to read its door sign is
 from the hallway toward the room (snapped perpendicular to the hallway, or along it at a hallway end).
 
-Re-run after edits:  python3 tools/dataset-drafts/johnson_whittle_floor6.py
+Re-run after edits:  python3 tools/dataset-drafts/johnson_whittle.py
 """
 import json, math, os
 
@@ -77,18 +85,22 @@ ROOMS = [
     ("6139", "Lounge", (2185, 2030)),
 ]
 
-def main():
-    ww = math.dist(P["ww_n"], P["wj"])
-    mpp = MEASURED_WW_METERS / ww
-    ox, oy = 800.0, 2100.0
+FLOORS = (6, 5)   # floor 6 first: its ids (jw6-...) are unchanged
+STAIRS = ("6290", "6190")   # floor-6 room numbers whose doorway nodes connect to the same room on floor 5
+STAIR_WEIGHT_M = 12.0
+# Floor-5 rooms confirmed visible in the floor-5 screenshots (9-14): same as floor 6 with the 6 -> 5 prefix.
+def room_number(floor, num): return str(floor) + num[1:]
+
+def build_floor(floor, mpp, ox, oy):
+    pre = f"jw{floor}"
     to_m = lambda p: ((p[0] - ox) * mpp, (oy - p[1]) * mpp)
     pos = {k: to_m(v) for k, v in P.items()}
     types = {k: "corner" for k in P}
     types.update({"wj": "intersection", "ej": "intersection", "lounge_w": "corner", "lounge_e": "corner"})
-
     on_edge = {i: [] for i in range(len(HALLS))}
     rooms = []
-    for num, name, label_px in ROOMS:
+    for num6, name, label_px in ROOMS:
+        num = room_number(floor, num6)
         Lm = to_m(label_px)
         best = None
         for i, (a, b) in enumerate(HALLS):
@@ -105,43 +117,61 @@ def main():
             nid = a if t <= 1e-6 else b
         else:
             nid = f"door-{num}"; pos[nid] = Q; types[nid] = "doorway"; on_edge[i].append((t, nid))
-        # Direction faced when reading the door sign: hallway -> room, snapped perpendicular (or along at ends).
         raw = math.atan2(Lm[1] - pos[nid][1], Lm[0] - pos[nid][0])
         hall = math.atan2(pos[b][1] - pos[a][1], pos[b][0] - pos[a][0])
         cands = [hall + math.pi / 2, hall - math.pi / 2] + ([hall, hall + math.pi] if nid in (a, b) else [])
         facing = min(cands, key=lambda c: abs(math.remainder(raw - c, 2 * math.pi)))
         rooms.append((num, name, nid, math.degrees(math.remainder(facing, 2 * math.pi))))
-
     edges = []
     for i, (a, b) in enumerate(HALLS):
         chain = [a] + [n for _, n in sorted(on_edge[i])] + [b]
         edges += [(chain[k], chain[k + 1]) for k in range(len(chain) - 1)]   # keep zero-length links
-
-    F = "jw-floor-6"
+    F = f"jw-floor-{floor}"
     r3 = lambda v: round(v, 3)
+    nodes = [{"id": f"{pre}-n-{k}", "floor_id": F, "x_meters": r3(v[0]), "y_meters": r3(v[1]), "node_type": types[k]}
+             for k, v in pos.items()]
+    eds = [{"id": f"{pre}-e-{a}-{b}", "from_node_id": f"{pre}-n-{a}", "to_node_id": f"{pre}-n-{b}",
+            "weight_meters": r3(max(math.dist(pos[a], pos[b]), 0.01) + 0.001), "edge_type": "hallway",
+            "bidirectional": True, "accessibility_status": "unknown", "is_active": True} for a, b in edges]
+    rms = [{"id": f"{pre}-r-{n}", "floor_id": F, "room_number": n, "display_name": name,
+            "doorway_node_id": f"{pre}-n-{nid}", "is_public": True, "sign_facing_degrees": round(fd, 1)}
+           for n, name, nid, fd in rooms]
+    return nodes, eds, rms
+
+def main():
+    ww = math.dist(P["ww_n"], P["wj"])
+    mpp = MEASURED_WW_METERS / ww
+    ox, oy = 800.0, 2100.0
+    floors, nodes, edges, rooms = [], [], [], []
+    names = {6: "Sixth Floor", 5: "Fifth Floor"}
+    for f in (5, 6):
+        # Both floors' images are registered into the same frame (jw_floor6_fm.png geometry), so one mapping serves both.
+        floors.append({"id": f"jw-floor-{f}", "building_id": "jw", "floor_number": f, "display_name": names[f],
+                       "floor_plan_path": f"jw_floor{f}_fm.png", "image_width_px": FM_SIZE[0], "image_height_px": FM_SIZE[1],
+                       "meters_per_pixel": round(mpp / (FM_S * FM_UP), 6),
+                       "origin_x_px": round(FM_UP * (FM_S * ox + FM_TX - FM_CROP[0]), 2),
+                       "origin_y_px": round(FM_UP * (FM_S * oy + FM_TY - FM_CROP[1]), 2)})
+    by_floor = {f: build_floor(f, mpp, ox, oy) for f in (5, 6)}
+    for f in (5, 6):
+        n, e, r = by_floor[f]; nodes += n; edges += e; rooms += r
+    # Stair connectors between the matching stair doorways.
+    room_node = {r["room_number"]: r["doorway_node_id"] for r in rooms}
+    for s6 in STAIRS:
+        a, b = room_node[s6], room_node[room_number(5, s6)]
+        edges.append({"id": f"jw-e-stairs-{s6[1:]}", "from_node_id": a, "to_node_id": b, "weight_meters": STAIR_WEIGHT_M,
+                      "edge_type": "staircase", "bidirectional": True, "accessibility_status": "unknown", "is_active": True})
     ds = {
       "schema_version": 1, "is_synthetic": False,
-      "notice": "DRAFT from the Residential Facilities 6th floor plan; scale from measured corridors.",
-      "release": {"id": "jw6-draft-1", "building_id": "jw", "version": 4, "manifest_path": "local/jw/4/manifest.json",
+      "notice": "DRAFT from the Residential Facilities 5th/6th floor plans; scale from measured corridors.",
+      "release": {"id": "jw-draft-5", "building_id": "jw", "version": 5, "manifest_path": "local/jw/5/manifest.json",
                   "checksum": None, "publication_status": "draft", "created_at": "2026-12-08T00:00:00Z", "published_at": None},
       "building": {"id": "jw", "campus_code": "435", "name": "Johnson-Whittle Hall"},
-      "floors": [{"id": F, "building_id": "jw", "floor_number": 6, "display_name": "Sixth Floor",
-                  "floor_plan_path": "jw_floor6_fm.png", "image_width_px": FM_SIZE[0], "image_height_px": FM_SIZE[1],
-                  "meters_per_pixel": round(mpp / (FM_S * FM_UP), 6),
-                  "origin_x_px": round(FM_UP * (FM_S * ox + FM_TX - FM_CROP[0]), 2),
-                  "origin_y_px": round(FM_UP * (FM_S * oy + FM_TY - FM_CROP[1]), 2)}],
-      "nodes": [{"id": f"jw6-n-{k}", "floor_id": F, "x_meters": r3(v[0]), "y_meters": r3(v[1]), "node_type": types[k]}
-                for k, v in pos.items()],
-      "edges": [{"id": f"jw6-e-{a}-{b}", "from_node_id": f"jw6-n-{a}", "to_node_id": f"jw6-n-{b}",
-                 "weight_meters": r3(max(math.dist(pos[a], pos[b]), 0.01) + 0.001), "edge_type": "hallway",
-                 "bidirectional": True, "accessibility_status": "unknown", "is_active": True} for a, b in edges],
-      "rooms": [{"id": f"jw6-r-{n}", "floor_id": F, "room_number": n, "display_name": name,
-                 "doorway_node_id": f"jw6-n-{nid}", "is_public": True, "sign_facing_degrees": round(fd, 1)}
-                for n, name, nid, fd in rooms]}
-    res = os.path.join(os.path.dirname(__file__), "../../Packages/TerpFinderCore/Sources/TerpFinderCore/Resources")
-    json.dump(ds, open(os.path.join(res, "johnson_whittle_floor6.json"), "w"), indent=2)
+      "floors": floors, "nodes": nodes, "edges": edges, "rooms": rooms}
+    res = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Packages/TerpFinderCore/Sources/TerpFinderCore/Resources")
+    json.dump(ds, open(os.path.join(res, "johnson_whittle.json"), "w"), indent=2)
     seg = lambda a, b: math.dist(P[a], P[b]) * mpp / 0.3048
-    print(f"{len(rooms)} rooms, {len(pos)} nodes, {len(edges)} edges, mpp={mpp:.4f}")
+    print(f"{len(rooms)} rooms ({len(by_floor[5][2])} on floor 5, {len(by_floor[6][2])} on floor 6), {len(nodes)} nodes, "
+          f"{len(edges)} edges, mpp={mpp:.4f}")
     print(f"check vs measured: wj->lounge_e {seg('wj','lounge_w') + seg('lounge_w','lounge_e'):.1f} ft (128.5), "
           f"lounge_e->ej {seg('lounge_e','ej'):.1f} ft (60.5)")
 

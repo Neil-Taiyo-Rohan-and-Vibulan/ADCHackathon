@@ -27,6 +27,7 @@ struct FloorMapView: View {
                 .contentShape(Rectangle())
                 .gesture(panGesture(size: geo.size).simultaneously(with: pinchGesture(size: geo.size)))
                 .onAppear { loadImage(); if zoom == nil { zoom = MapViewport.zoom(fittingMeters: 25, screenWidth: geo.size.width) } }
+                .onChange(of: session.floor?.id) { _, _ in image = nil; loadImage() }   // new floor on a multi-floor trip
                 .onChange(of: session.userMapPosition) { _, p in if follow, let p { freeCenter = p } }
                 .onChange(of: session.userMapHeading) { _, h in
                     if follow, headingUp, let h { freeRotation = MapViewport.headingUpRotation(forMapHeading: h) }

@@ -49,16 +49,34 @@ final class StartScanTests: XCTestCase {
         XCTAssertNil(m.add(["6213"], at: 13))                          // outside the window
     }
 
-    func testFloor6DraftValidatesAndAllRoomsReachable() throws {
+    func testJohnsonWhittleTwoFloorsValidateAndAllRoomsReachable() throws {
         let jw = try XCTUnwrap(BuildingCatalog.bundled().first { $0.building.id == "jw" })
-        XCTAssertEqual(jw.floors.map(\.floorNumber), [6])
-        XCTAssertGreaterThanOrEqual(jw.publicRooms.count, 80)
+        XCTAssertEqual(jw.floors.map(\.floorNumber).sorted(), [5, 6])
         XCTAssertTrue(jw.rooms.allSatisfy { $0.signFacingDegrees != nil })
-        let graph = NavigationGraph(dataset: jw, floorId: "jw-floor-6")
-        let from = try XCTUnwrap(jw.publicRooms.first { $0.roomNumber == "6255" })
-        for room in jw.publicRooms {
-            XCTAssertNoThrow(try graph.shortestRoute(from: .node(from.doorwayNodeId), to: room.doorwayNodeId), room.roomNumber)
-            XCTAssertNotNil(GraphTracker(graph: graph, startNodeId: room.doorwayNodeId, compass: CompassModel(northMapHeading: 1.76)), room.roomNumber)
+        for floor in jw.floors {
+            let rooms = jw.publicRooms.filter { $0.floorId == floor.id }
+            XCTAssertGreaterThanOrEqual(rooms.count, 80, floor.id)
+            XCTAssertEqual(Set(rooms.map(\.roomNumber)).count, rooms.count, "duplicate room numbers on \(floor.id)")
+            let graph = NavigationGraph(dataset: jw, floorId: floor.id)
+            let from = try XCTUnwrap(rooms.first { $0.roomNumber == "\(floor.floorNumber)255" })
+            for room in rooms {
+                XCTAssertNoThrow(try graph.shortestRoute(from: .node(from.doorwayNodeId), to: room.doorwayNodeId), room.roomNumber)
+                XCTAssertNotNil(GraphTracker(graph: graph, startNodeId: room.doorwayNodeId, compass: CompassModel(northMapHeading: 1.76)), room.roomNumber)
+            }
         }
+    }
+
+    func testCrossFloorRouteUsesStairs() throws {
+        let jw = try XCTUnwrap(BuildingCatalog.bundled().first { $0.building.id == "jw" })
+        let from = try XCTUnwrap(jw.rooms.first { $0.roomNumber == "6255" })
+        let to = try XCTUnwrap(jw.rooms.first { $0.roomNumber == "5139" })
+        let graph = NavigationGraph(nodes: jw.nodes, edges: jw.edges, policy: RoutingPolicy(allowCrossFloor: true))
+        let route = try graph.shortestRoute(from: .node(from.doorwayNodeId), to: to.doorwayNodeId)
+        let stairs = Set(jw.edges.filter { $0.edgeType == .staircase }.map(\.id))
+        XCTAssertEqual(stairs.count, 2)
+        XCTAssertTrue(route.edgeIds.contains { stairs.contains($0) })
+        // Without cross-floor routing the floors stay separate.
+        let single = NavigationGraph(nodes: jw.nodes, edges: jw.edges)
+        XCTAssertThrowsError(try single.shortestRoute(from: .node(from.doorwayNodeId), to: to.doorwayNodeId))
     }
 }

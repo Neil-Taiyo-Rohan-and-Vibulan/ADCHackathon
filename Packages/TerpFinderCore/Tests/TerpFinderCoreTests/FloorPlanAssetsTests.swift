@@ -3,7 +3,7 @@ import XCTest
 
 final class FloorPlanAssetsTests: XCTestCase {
     private func loadJW() throws -> BuildingDataset {
-        let url = try XCTUnwrap(Bundle.module.url(forResource: "johnson_whittle_floor6", withExtension: "json"))
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "johnson_whittle", withExtension: "json"))
         return try DatasetCodec.decode(Data(contentsOf: url))
     }
 
@@ -16,22 +16,27 @@ final class FloorPlanAssetsTests: XCTestCase {
         return (be(16), be(20))
     }
 
-    func testImageResolvesAndMatchesFloorSize() throws {
+    func testImagesResolveAndMatchFloorSize() throws {
         let ds = try loadJW()
-        let floor = try XCTUnwrap(ds.floors.first)
-        let url = try XCTUnwrap(FloorPlanAssets.imageURL(for: floor))
-        XCTAssertEqual(url.lastPathComponent, "jw_floor6_fm.png")
-        let (w, h) = try pngSize(url)
-        XCTAssertEqual(w, Int(floor.imageWidthPx))
-        XCTAssertEqual(h, Int(floor.imageHeightPx))
+        XCTAssertEqual(ds.floors.map(\.floorNumber).sorted(), [5, 6])
+        for floor in ds.floors {
+            let url = try XCTUnwrap(FloorPlanAssets.imageURL(for: floor), floor.id)
+            XCTAssertEqual(url.lastPathComponent, "jw_floor\(floor.floorNumber)_fm.png")
+            let (w, h) = try pngSize(url)
+            XCTAssertEqual(w, Int(floor.imageWidthPx), floor.id)
+            XCTAssertEqual(h, Int(floor.imageHeightPx), floor.id)
+        }
     }
 
-    func testAllNodesInsideImage() throws {
+    func testAllNodesInsideTheirFloorImage() throws {
         let ds = try loadJW()
-        let floor = try XCTUnwrap(ds.floors.first)
-        for n in ds.nodes where n.floorId == floor.id {
-            let p = floor.scale.pixel(for: n.position)
-            XCTAssertTrue(p.x >= 0 && p.x < Double(floor.imageWidthPx) && p.y >= 0 && p.y < Double(floor.imageHeightPx), "node \(n.id) outside image")
+        for floor in ds.floors {
+            let nodes = ds.nodes.filter { $0.floorId == floor.id }
+            XCTAssertFalse(nodes.isEmpty, floor.id)
+            for n in nodes {
+                let p = floor.scale.pixel(for: n.position)
+                XCTAssertTrue(p.x >= 0 && p.x < Double(floor.imageWidthPx) && p.y >= 0 && p.y < Double(floor.imageHeightPx), "node \(n.id) outside image")
+            }
         }
     }
 }

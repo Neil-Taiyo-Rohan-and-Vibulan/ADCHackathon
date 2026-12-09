@@ -136,6 +136,16 @@ public struct RouteFollower: Sendable {
         return turn
     }
 
+    /// Sets progress from an external source (ARKit tracker). Clamps to 0...total, keeps `stepCount`, and
+    /// marks corners more than 1 m behind as passed (un-passes them when moving backward).
+    public mutating func setProgress(_ meters: Double) {
+        guard meters.isFinite else { return }
+        alongMeters = min(max(meters, 0), totalMeters)
+        anchorAlong = alongMeters
+        countedSinceAnchor = 0
+        passedTurns = turns.prefix { $0.alongMeters < alongMeters - 1 }.count
+    }
+
     /// Instruction for leaving the start door: the user is facing the door (map heading `facing`).
     /// Returns the turn needed to face along the route's first hallway (positive = left).
     public func startTurn(facing: Double) -> Double { normalizeAngle(heading(at: 0) - facing) }
