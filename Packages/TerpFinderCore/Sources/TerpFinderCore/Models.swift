@@ -1,6 +1,6 @@
 import Foundation
 
-// Shared data contract. Mirrors supabase/migrations and docs/DATA_FORMAT.md.
+// Shared data contract. Mirrors docs/DATA_FORMAT.md.
 // JSON keys are snake_case; decode with `DatasetCodec` (convertFromSnakeCase).
 // IDs are strings (UUID strings in Supabase; readable IDs allowed in synthetic fixtures).
 // Coordinates: floor-plan metres, X right, Y up, heading radians CCW from +X.
@@ -47,6 +47,8 @@ public struct Floor: Codable, Hashable, Sendable, Identifiable {
     public var metersPerPixel: Double
     public var originXPx: Double
     public var originYPx: Double
+    /// Map heading (degrees CCW from +X) of magnetic north, if measured. Nil = assume north-up plan.
+    public var magneticNorthMapHeadingDegrees: Double?
 
     public var scale: FloorPlanScale {
         FloorPlanScale(metersPerPixel: metersPerPixel, originXPx: originXPx, originYPx: originYPx)
@@ -94,76 +96,9 @@ public struct Room: Codable, Hashable, Sendable, Identifiable {
     public var displayName: String
     public var doorwayNodeId: EntityID
     public var isPublic: Bool
-}
-
-public struct Checkpoint: Codable, Hashable, Sendable, Identifiable {
-    public var id: EntityID
-    public var floorId: EntityID
-    public var roomId: EntityID?
-    public var nodeId: EntityID
-    public var signText: String
-    public var normalizedSignText: String
-    /// Where the user stands to scan (NOT the sign's wall position).
-    public var scanXMeters: Double
-    public var scanYMeters: Double
-    /// Direction the user faces while scanning, map frame.
-    public var expectedHeadingRadians: Double
-    public var recommendedScanDistanceMeters: Double
-    /// Where the sign itself is (on the wall). Optional; defaults to scan position + facing * scan distance.
-    public var signXMeters: Double?
-    public var signYMeters: Double?
-    public var isActive: Bool
-
-    public var scanPosition: Vec2 { Vec2(scanXMeters, scanYMeters) }
-    public var signPosition: Vec2 {
-        if let x = signXMeters, let y = signYMeters { return Vec2(x, y) }
-        return scanPosition + Vec2.unit(heading: expectedHeadingRadians) * recommendedScanDistanceMeters
-    }
-    /// Direction the sign's wall faces (out of the wall, into the corridor), map frame.
-    public var wallNormalHeading: Double { normalizeAngle(expectedHeadingRadians + .pi) }
-}
-
-public struct LocalizationZone: Codable, Hashable, Sendable, Identifiable {
-    public var id: EntityID
-    public var floorId: EntityID
-    public var name: String
-    public var boundaryPolygon: [Vec2]
-    public var isActive: Bool
-}
-
-public struct SpatialMapMetadata: Codable, Hashable, Sendable, Identifiable {
-    public var id: EntityID
-    public var zoneId: EntityID
-    public var mapVersion: Int
-    public var filePath: String
-    public var fileSizeBytes: Int
-    public var sha256Checksum: String
-    /// Transform direction: arPoint = R(theta) * mapPoint + t (see RigidTransform2D).
-    public var alignmentRotationRadians: Double
-    public var alignmentTranslationX: Double
-    public var alignmentTranslationY: Double
-    public var floorHeightInArSpace: Double?
-    public var alignmentErrorMeters: Double?
-    public var capturedAt: Date
-    public var isActive: Bool
-
-    public var alignment: RigidTransform2D {
-        RigidTransform2D(theta: alignmentRotationRadians,
-                         translation: Vec2(alignmentTranslationX, alignmentTranslationY))
-    }
-}
-
-public struct ReferenceImage: Codable, Hashable, Sendable, Identifiable {
-    public var id: EntityID
-    public var zoneId: EntityID
-    public var spatialMapId: EntityID?
-    public var checkpointId: EntityID?
-    public var imagePath: String
-    public var captureXMeters: Double
-    public var captureYMeters: Double
-    public var captureHeadingRadians: Double
-    public var featurePrintRevision: Int?
-    public var capturedAt: Date
+    /// Map heading (degrees CCW from +X) you face when reading this room's door sign from the hallway.
+    /// Used to set the compass when the start sign is scanned. Optional.
+    public var signFacingDegrees: Double?
 }
 
 public enum PublicationStatus: String, Codable, Sendable {
@@ -197,10 +132,6 @@ public struct BuildingDataset: Codable, Hashable, Sendable {
     public var nodes: [NavigationNode]
     public var edges: [NavigationEdge]
     public var rooms: [Room]
-    public var checkpoints: [Checkpoint]
-    public var localizationZones: [LocalizationZone]
-    public var spatialMaps: [SpatialMapMetadata]
-    public var referenceImages: [ReferenceImage]
 }
 
 // MARK: - Runtime (not persisted in releases)
@@ -223,37 +154,4 @@ public struct NavigationRoute: Codable, Hashable, Sendable {
     public var positions: [Vec2]
     public var distanceMeters: Double
     public var maneuvers: [Maneuver]
-}
-
-public struct UserPose: Codable, Hashable, Sendable {
-    public var position: Vec2
-    public var headingRadians: Double?
-    public var timestamp: Date
-}
-
-public enum LocalizationSource: String, Codable, Sendable {
-    case spatialMap, checkpointOCR, twoCheckpoint, manual, continuous
-}
-
-public enum LocalizationQuality: String, Codable, Sendable {
-    case unlocalized, approximate, calibrated, degraded, lost
-}
-
-public struct LocalizationEstimate: Codable, Hashable, Sendable {
-    public var buildingId: EntityID
-    public var floorId: EntityID
-    public var position: Vec2?
-    public var headingRadians: Double?
-    public var timestamp: Date
-    public var source: LocalizationSource
-    public var quality: LocalizationQuality
-    /// Only set when there is a defensible measurement (e.g. alignment RMS). Never invented.
-    public var uncertaintyMeters: Double?
-    /// AR session identifier this estimate is valid for; stale after a session reset.
-    public var arSessionId: UUID?
-
-    /// World-anchored arrows require a calibrated transform in the live AR session.
-    public var allowsWorldArrows: Bool {
-        quality == .calibrated && arSessionId != nil && headingRadians != nil
-    }
 }

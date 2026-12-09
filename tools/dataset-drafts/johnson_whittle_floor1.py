@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""DRAFT dataset for Johnson-Whittle Hall, floor 1 (UMD bldg 435), generated from the floor plan.
+"""ARCHIVED (app now ships floor 6 only). DRAFT dataset for Johnson-Whittle Hall, floor 1 (UMD bldg 435), generated from the floor plan.
 
 Inputs read off the Residential Facilities "Small Scales - Reference Only" plan (rendered 2000 x 1545 px):
   * HALLWAYS: corridor centre-lines (the only hand-traced part).
   * ROOMS: room number, name and a point inside the room (from OCR of the plan + manual reading).
 Everything else is derived automatically: each room's door node is its projection onto the nearest
-hallway; the sign sits on that hallway wall; the wall direction comes from the hallway direction and the
-side the room is on. The plan is NOT TO SCALE, so METERS_PER_PIXEL is an estimate until measured.
+hallway. The plan is NOT TO SCALE; the scale comes from MEASURED_WW_METERS.
 
 Re-run after edits:  python3 tools/dataset-drafts/johnson_whittle_floor1.py
 """
 import json, math, os
 
-MEASURED_WW_METERS = None   # length of the 1293 corridor (ww_n -> ww_s) once measured on site
-CORRIDOR_HALF_WIDTH_M = 0.9 # sign wall offset from the corridor centre-line
+# West-wing corridor (ww_n -> ww_s): 159.8 ft, measured with the UMD Facilities floor-plan tool (6th floor,
+# same wing footprint). Set to None to fall back to the old estimate.
+MEASURED_WW_METERS = 159.8 * 0.3048
 MAX_ROOM_DISTANCE_M = 9.0   # rooms farther than this from any hallway are skipped
 
 # --- Hallway skeleton (plan px) --------------------------------------------------------------------
@@ -62,7 +62,7 @@ def main():
 
     # Attach each room to its nearest hallway point.
     on_edge = {i: [] for i in range(len(HALLS))}   # edge index -> [(t, node id)]
-    rooms, checkpoints = [], []
+    rooms = []
     for num, name, label_px in ROOMS:
         L = to_m(label_px)
         best = None
@@ -80,15 +80,7 @@ def main():
             nid = a if t <= 1e-6 else b                           # room at a hallway end
         else:
             nid = f"door-{num}"; pos[nid] = Q; types[nid] = "doorway"; on_edge[i].append((t, nid))
-        # Facing = from the corridor toward the room, snapped to the hallway's perpendicular (or axis at ends).
-        raw = math.atan2(L[1] - pos[nid][1], L[0] - pos[nid][0])
-        hall = math.atan2(pos[b][1] - pos[a][1], pos[b][0] - pos[a][0])
-        cands = [hall + math.pi / 2, hall - math.pi / 2] + ([hall, hall + math.pi] if nid in (a, b) else [])
-        facing = min(cands, key=lambda c: abs(math.remainder(raw - c, 2 * math.pi)))
-        facing = math.remainder(facing, 2 * math.pi)
-        sign = (pos[nid][0] + math.cos(facing) * CORRIDOR_HALF_WIDTH_M, pos[nid][1] + math.sin(facing) * CORRIDOR_HALF_WIDTH_M)
         rooms.append((num, name, nid))
-        checkpoints.append((num, nid, facing, sign))
 
     # Split hallway edges at door nodes.
     edges = []
@@ -99,11 +91,11 @@ def main():
 
     F = "jw-floor-1"
     r3 = lambda v: round(v, 3)
-    scale_note = "measured" if MEASURED_WW_METERS else "ESTIMATED (plan is not to scale)"
+    scale_note = "from one measured corridor" if MEASURED_WW_METERS else "ESTIMATED (plan is not to scale)"
     ds = {
       "schema_version": 1, "is_synthetic": False,
-      "notice": f"DRAFT generated from a reference-only floor plan; scale {scale_note}. Check directions against what you see.",
-      "release": {"id": "jw-draft-2", "building_id": "jw", "version": 2, "manifest_path": "local/jw/2/manifest.json",
+      "notice": f"DRAFT generated from a reference-only floor plan; scale {scale_note}.",
+      "release": {"id": "jw-draft-3", "building_id": "jw", "version": 3, "manifest_path": "local/jw/3/manifest.json",
                   "checksum": None, "publication_status": "draft", "created_at": "2026-12-06T00:00:00Z", "published_at": None},
       "building": {"id": "jw", "campus_code": "435", "name": "Johnson-Whittle Hall"},
       "floors": [{"id": F, "building_id": "jw", "floor_number": 1, "display_name": "First Floor",
@@ -115,18 +107,11 @@ def main():
                  "weight_meters": r3(max(math.dist(pos[a], pos[b]), 0.01) + 0.001), "edge_type": "hallway", "bidirectional": True,
                  "accessibility_status": "unknown", "is_active": True} for a, b in edges],
       "rooms": [{"id": f"jw-r-{n}", "floor_id": F, "room_number": n, "display_name": name,
-                 "doorway_node_id": f"jw-n-{nid}", "is_public": True} for n, name, nid in rooms],
-      "checkpoints": [{"id": f"jw-c-{n}", "floor_id": F, "room_id": f"jw-r-{n}", "node_id": f"jw-n-{nid}",
-                       "sign_text": n, "normalized_sign_text": n,
-                       "scan_x_meters": r3(pos[nid][0]), "scan_y_meters": r3(pos[nid][1]),
-                       "sign_x_meters": r3(s[0]), "sign_y_meters": r3(s[1]),
-                       "expected_heading_radians": round(f, 6), "recommended_scan_distance_meters": 1.5, "is_active": True}
-                      for n, nid, f, s in checkpoints],
-      "localization_zones": [], "spatial_maps": [], "reference_images": []}
+                 "doorway_node_id": f"jw-n-{nid}", "is_public": True} for n, name, nid in rooms]}
     out = os.path.join(os.path.dirname(__file__),
                        "../../Packages/TerpFinderCore/Sources/TerpFinderCore/Resources/johnson_whittle_floor1.json")
     json.dump(ds, open(out, "w"), indent=2)
-    print(f"{len(rooms)} rooms/signs, {len(pos)} nodes, {len(edges)} edges, mpp={mpp:.4f}, 1293 corridor={ww * mpp:.1f} m")
+    print(f"{len(rooms)} rooms, {len(pos)} nodes, {len(edges)} edges, mpp={mpp:.4f}, 1293 corridor={ww * mpp:.1f} m")
 
 if __name__ == "__main__":
     main()

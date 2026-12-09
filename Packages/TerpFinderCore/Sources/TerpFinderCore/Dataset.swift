@@ -66,14 +66,10 @@ public enum DatasetValidator {
             }
         }
         checkUnique(ds.floors, "floor"); checkUnique(ds.nodes, "node"); checkUnique(ds.edges, "edge")
-        checkUnique(ds.rooms, "room"); checkUnique(ds.checkpoints, "checkpoint")
-        checkUnique(ds.localizationZones, "zone"); checkUnique(ds.spatialMaps, "spatial_map")
-        checkUnique(ds.referenceImages, "reference_image")
+        checkUnique(ds.rooms, "room")
 
         let floors = Dictionary(ds.floors.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let nodes = Dictionary(ds.nodes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let rooms = Dictionary(ds.rooms.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let zones = Dictionary(ds.localizationZones.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
         for f in ds.floors {
             if f.buildingId != ds.building.id { fail("floor", "Floor \(f.id) belongs to another building") }
@@ -103,45 +99,12 @@ public enum DatasetValidator {
         for r in ds.rooms {
             if floors[r.floorId] == nil { fail("ref", "Room \(r.id) unknown floor") }
             if r.roomNumber.trimmingCharacters(in: .whitespaces).isEmpty { fail("room", "Room \(r.id) empty room_number") }
-            if !labels.insert("\(r.floorId)|\(SignText.normalize(r.roomNumber))").inserted {
+            if !labels.insert("\(r.floorId)|\(r.roomNumber.trimmingCharacters(in: .whitespaces).uppercased())").inserted {
                 fail("duplicate_room", "Room number \(r.roomNumber) duplicated on floor \(r.floorId)")
             }
             if let n = nodes[r.doorwayNodeId] {
                 if n.floorId != r.floorId { fail("floor_mismatch", "Room \(r.id) doorway on another floor") }
             } else { fail("ref", "Room \(r.id) unknown doorway node") }
-        }
-        for c in ds.checkpoints {
-            if let n = nodes[c.nodeId] {
-                if n.floorId != c.floorId { fail("floor_mismatch", "Checkpoint \(c.id) node on another floor") }
-            } else { fail("ref", "Checkpoint \(c.id) unknown node") }
-            if let rid = c.roomId {
-                if let r = rooms[rid] { if r.floorId != c.floorId { fail("floor_mismatch", "Checkpoint \(c.id) room on another floor") } }
-                else { fail("ref", "Checkpoint \(c.id) unknown room") }
-            }
-            if c.normalizedSignText != SignText.normalize(c.signText) || c.normalizedSignText.isEmpty {
-                fail("sign", "Checkpoint \(c.id) normalized_sign_text does not match normalize(sign_text)")
-            }
-            if !(c.scanPosition.isFinite && c.expectedHeadingRadians.isFinite) { fail("coord", "Checkpoint \(c.id) non-finite pose") }
-            if !(c.recommendedScanDistanceMeters > 0 && c.recommendedScanDistanceMeters < 10) {
-                fail("scan_distance", "Checkpoint \(c.id) implausible scan distance")
-            }
-        }
-        for z in ds.localizationZones {
-            if floors[z.floorId] == nil { fail("ref", "Zone \(z.id) unknown floor") }
-            if z.boundaryPolygon.count < 3 || !z.boundaryPolygon.allSatisfy(\.isFinite) {
-                fail("zone", "Zone \(z.id) needs >=3 finite polygon vertices")
-            }
-        }
-        let hex = Set("0123456789abcdef")
-        for m in ds.spatialMaps {
-            if zones[m.zoneId] == nil { fail("ref", "Spatial map \(m.id) unknown zone") }
-            if m.sha256Checksum.count != 64 || !m.sha256Checksum.allSatisfy({ hex.contains($0) }) {
-                fail("checksum", "Spatial map \(m.id) sha256 must be 64 lowercase hex chars")
-            }
-            if m.fileSizeBytes <= 0 { fail("spatial_map", "Spatial map \(m.id) file size invalid") }
-        }
-        for img in ds.referenceImages where zones[img.zoneId] == nil {
-            fail("ref", "Reference image \(img.id) unknown zone")
         }
         return issues
     }

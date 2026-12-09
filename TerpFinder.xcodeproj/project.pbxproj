@@ -9,24 +9,26 @@
 /* Begin PBXBuildFile section */
 		A10000000000000000000101 /* TerpFinderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000201 /* TerpFinderApp.swift */; };
 		A10000000000000000000102 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000202 /* HomeView.swift */; };
-		A10000000000000000000103 /* ProbeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000203 /* ProbeView.swift */; };
-		A10000000000000000000104 /* ProbeSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000204 /* ProbeSession.swift */; };
 		A10000000000000000000105 /* TerpFinderCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000901 /* TerpFinderCore */; };
 		A10000000000000000000106 /* SearchableSelectionCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000207 /* SearchableSelectionCard.swift */; };
 		A10000000000000000000107 /* NavigationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000208 /* NavigationSession.swift */; };
-		A10000000000000000000108 /* NavigationARView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000209 /* NavigationARView.swift */; };
+		A10000000000000000000108 /* NavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000209 /* NavigationView.swift */; };
+		A10000000000000000000109 /* SignScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000020A /* SignScanner.swift */; };
+		A1000000000000000000010B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000020C /* Assets.xcassets */; };
+		A1000000000000000000010A /* FloorMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000020B /* FloorMapView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		A10000000000000000000201 /* TerpFinderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerpFinderApp.swift; sourceTree = "<group>"; };
 		A10000000000000000000202 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		A10000000000000000000203 /* ProbeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProbeView.swift; sourceTree = "<group>"; };
-		A10000000000000000000204 /* ProbeSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProbeSession.swift; sourceTree = "<group>"; };
 		A10000000000000000000205 /* TerpFinder.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = TerpFinder.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000206 /* TerpFinderCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = TerpFinderCore; sourceTree = "<group>"; };
 		A10000000000000000000207 /* SearchableSelectionCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchableSelectionCard.swift; sourceTree = "<group>"; };
 		A10000000000000000000208 /* NavigationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSession.swift; sourceTree = "<group>"; };
-		A10000000000000000000209 /* NavigationARView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationARView.swift; sourceTree = "<group>"; };
+		A10000000000000000000209 /* NavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationView.swift; sourceTree = "<group>"; };
+		A1000000000000000000020A /* SignScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignScanner.swift; sourceTree = "<group>"; };
+		A1000000000000000000020B /* FloorMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloorMapView.swift; sourceTree = "<group>"; };
+		A1000000000000000000020C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10000000000000000000299 /* TerpFinder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TerpFinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -46,7 +48,9 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000208 /* NavigationSession.swift */,
-				A10000000000000000000209 /* NavigationARView.swift */,
+				A10000000000000000000209 /* NavigationView.swift */,
+				A1000000000000000000020A /* SignScanner.swift */,
+				A1000000000000000000020B /* FloorMapView.swift */,
 			);
 			path = Navigation;
 			sourceTree = "<group>";
@@ -66,7 +70,6 @@
 			children = (
 				A10000000000000000000302 /* App */,
 				A10000000000000000000303 /* Views */,
-				A10000000000000000000304 /* Probes */,
 				A10000000000000000000307 /* Navigation */,
 			);
 			path = TerpFinder;
@@ -76,6 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000201 /* TerpFinderApp.swift */,
+				A1000000000000000000020C /* Assets.xcassets */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -87,15 +91,6 @@
 				A10000000000000000000207 /* SearchableSelectionCard.swift */,
 			);
 			path = Views;
-			sourceTree = "<group>";
-		};
-		A10000000000000000000304 /* Probes */ = {
-			isa = PBXGroup;
-			children = (
-				A10000000000000000000203 /* ProbeView.swift */,
-				A10000000000000000000204 /* ProbeSession.swift */,
-			);
-			path = Probes;
 			sourceTree = "<group>";
 		};
 		A10000000000000000000305 /* Config */ = {
@@ -183,6 +178,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1000000000000000000010B /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -195,11 +191,11 @@
 			files = (
 				A10000000000000000000101 /* TerpFinderApp.swift in Sources */,
 				A10000000000000000000102 /* HomeView.swift in Sources */,
-				A10000000000000000000103 /* ProbeView.swift in Sources */,
-				A10000000000000000000104 /* ProbeSession.swift in Sources */,
 				A10000000000000000000106 /* SearchableSelectionCard.swift in Sources */,
 				A10000000000000000000107 /* NavigationSession.swift in Sources */,
-				A10000000000000000000108 /* NavigationARView.swift in Sources */,
+				A10000000000000000000108 /* NavigationView.swift in Sources */,
+				A10000000000000000000109 /* SignScanner.swift in Sources */,
+				A1000000000000000000010A /* FloorMapView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -255,14 +251,13 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = TerpFinder;
-				INFOPLIST_KEY_NSCameraUsageDescription = "TerpFinder uses the camera on-device to read classroom signs and track your position for AR directions. Camera images are never stored or uploaded.";
+				INFOPLIST_KEY_CFBundleDisplayName = "Room Radar";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Room Radar uses the camera on-device to read the room sign you start at and to track how far you've walked. Camera images are never stored or uploaded.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Room Radar uses motion and the barometer on-device to follow your route and notice when you change floors. Nothing is stored or uploaded.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIRequiredDeviceCapabilities = arkit;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -284,14 +279,13 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = TerpFinder;
-				INFOPLIST_KEY_NSCameraUsageDescription = "TerpFinder uses the camera on-device to read classroom signs and track your position for AR directions. Camera images are never stored or uploaded.";
+				INFOPLIST_KEY_CFBundleDisplayName = "Room Radar";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Room Radar uses the camera on-device to read the room sign you start at and to track how far you've walked. Camera images are never stored or uploaded.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Room Radar uses motion and the barometer on-device to follow your route and notice when you change floors. Nothing is stored or uploaded.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIRequiredDeviceCapabilities = arkit;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

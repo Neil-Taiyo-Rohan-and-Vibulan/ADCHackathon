@@ -1,7 +1,7 @@
 import SwiftUI
 import TerpFinderCore
 
-/// Home: pick a building and destination, then start AR navigation.
+/// Home: pick a building and destination; Start Navigation opens the camera to scan your starting room.
 struct HomeView: View {
     @State private var datasets: [BuildingDataset] = BuildingCatalog.bundled()
     @State private var buildingId: EntityID?
@@ -49,21 +49,11 @@ struct HomeView: View {
             }
             .padding()
             .background(Color(.systemBackground))
-            .navigationTitle("TerpFinder")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        ProbeView(checkpoints: selectedDataset?.checkpoints ?? [])
-                    } label: {
-                        Image(systemName: "wrench.and.screwdriver")
-                    }
-                    .accessibilityLabel("Developer probes")
-                }
-            }
+            .navigationTitle("Room Radar")
             .onChange(of: buildingId) { _, _ in roomId = nil }
             .fullScreenCover(isPresented: $navigating) {
                 if let ds = selectedDataset, let room = selectedRoom {
-                    NavigationARView(dataset: ds, destination: room)
+                    NavigationView(dataset: ds, destination: room)
                 }
             }
         }
