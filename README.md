@@ -1,4 +1,4 @@
-# TerpFinder
+# Room Radar
 
 Native iPhone indoor navigation for a verified floor of the John S. Toll Physics Building. It works from classroom signs, AR tracking and optional saved spatial maps, with no installed hardware. **Not for emergency use; it does not detect obstacles.**
 
