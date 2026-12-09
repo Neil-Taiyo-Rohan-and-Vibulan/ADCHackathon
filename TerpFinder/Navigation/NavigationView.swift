@@ -100,6 +100,8 @@ struct NavigationView: View {
             if session.phase == .arrived {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 160)).foregroundStyle(.green)
                 Text("You've arrived at \(session.destination.roomNumber)").font(.title2.bold())
+                Button("Not here yet? Set my room") { showRoomPicker = true }
+                    .buttonStyle(.bordered)
             } else {
                 Image(systemName: "arrow.up")
                     .font(.system(size: 200, weight: .bold))

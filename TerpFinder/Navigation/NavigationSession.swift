@@ -168,7 +168,13 @@ final class NavigationSession: ObservableObject {
         let g = (x: m.gravity.x, y: m.gravity.y, z: m.gravity.z)
         let f = m.magneticField.field
         let mag = (x: f.x, y: f.y, z: f.z)
-        if let h = CompassMath.heading(axis: (0, 1, 0), gravity: g, magnetic: mag) { topHeading = h }
+        if let h = CompassMath.heading(axis: (0, 1, 0), gravity: g, magnetic: mag) {
+            // Low-pass along the shortest angle (~0.3 s): removes hand sway and sensor noise.
+            if let prev = topHeading {
+                let d = (h - prev + 540).truncatingRemainder(dividingBy: 360) - 180
+                topHeading = (prev + d * 0.08 + 360).truncatingRemainder(dividingBy: 360)
+            } else { topHeading = h }
+        }
         cameraHeading = CompassMath.heading(axis: (0, 0, -1), gravity: g, magnetic: mag)
 
         guard phase == .navigating else { return }
@@ -207,8 +213,8 @@ final class NavigationSession: ObservableObject {
         }
         alignRoom = Self.alignmentRoom(route: r, rooms: floorRooms, exclude: startRoom?.id)
         maneuverText = Self.describe(r.maneuvers.first { $0.kind != .depart && $0.kind != .straight })
-        debugText = String(format: "steps %d · %.0f m walked · compass fix %+.0f°",
-                           t.stepCount, t.walkedMeters, t.compass.totalCorrection * 180 / .pi)
+        debugText = String(format: "steps %d · %.0f m · compass fix %+.0f° · stride ×%.2f",
+                           t.stepCount, t.walkedMeters, t.compass.totalCorrection * 180 / .pi, t.strideScale)
     }
 
     private func updateGuidance() {
@@ -216,7 +222,8 @@ final class NavigationSession: ObservableObject {
               let p = RouteProgress.compute(route: r, position: t.position),
               let g = Guidance.compute(route: r, progress: p, userMapPosition: t.position,
                                        userMapHeading: t.compass.mapHeading(compassDegrees: h)) else { return }
-        displayedBearing = normalizeAngle(displayedBearing + normalizeAngle(g.relativeBearing - displayedBearing) * 0.3)
+        // Ease the arrow toward the target (~0.5 s) so it turns smoothly instead of snapping.
+        displayedBearing = normalizeAngle(displayedBearing + normalizeAngle(g.relativeBearing - displayedBearing) * 0.1)
         if g.isFacingTarget && !isFacingTarget { haptic.impactOccurred() }
         isFacingTarget = g.isFacingTarget
     }

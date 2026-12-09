@@ -55,16 +55,40 @@ final class TrackingTests: XCTestCase {
         var t = try XCTUnwrap(GraphTracker(graph: graph, startNodeId: "syn-n-s101", compass: north))
         for _ in 0..<14 { t.step(compassDegrees: 90, strideMeters: 0.5) }
         XCTAssertEqual(t.position.x, 17, accuracy: 1e-6)
-        // They turn north at the real junction: the tracker snaps to x1 (3 m ahead) and continues north.
+        // They turn north at the real junction. One odd step could be sway, so the first is held;
+        // the second confirms the turn: snap to x1 (3 m ahead) and continue north.
+        XCTAssertEqual(t.step(compassDegrees: 0, strideMeters: 0.5), .blocked)
         XCTAssertEqual(t.step(compassDegrees: 0, strideMeters: 0.5), .turnedAtCorner(nodeId: "syn-n-x1"))
-        XCTAssertEqual(t.position.x, 20, accuracy: 1e-6); XCTAssertEqual(t.position.y, 0.5, accuracy: 1e-6)
+        XCTAssertEqual(t.position.x, 20, accuracy: 1e-6)
+        XCTAssertEqual(t.position.y, 0.5, accuracy: 1e-6)
+        XCTAssertEqual(t.strideScale, 1)   // 7 m is too short a stretch to learn the stride from
     }
 
     func testSideStepWithNoHallwayIsBlocked() throws {
         var t = try XCTUnwrap(GraphTracker(graph: graph, startNodeId: "syn-n-s101", compass: north))
-        for _ in 0..<5 { t.step(compassDegrees: 90, strideMeters: 1) }   // (15,0): 5 m from any junction
+        t.step(compassDegrees: 90, strideMeters: 1)   // (11,0): 9 m from the only junction with a north corridor
         XCTAssertEqual(t.step(compassDegrees: 0, strideMeters: 0.7), .blocked)
-        XCTAssertEqual(t.position.x, 15, accuracy: 1e-6)
+        XCTAssertEqual(t.step(compassDegrees: 0, strideMeters: 0.7), .blocked)
+        XCTAssertEqual(t.position.x, 11, accuracy: 1e-6)
+    }
+
+    func testOvershootingACornerSnapsBackAndShortensStride() throws {
+        // Strides over-counted: the tracker thinks the user is 3 m past the junction when they turn north.
+        var t = try XCTUnwrap(GraphTracker(graph: graph, startNodeId: "syn-n-s101", compass: north))
+        for _ in 0..<13 { t.step(compassDegrees: 90, strideMeters: 1) }
+        XCTAssertEqual(t.position.x, 23, accuracy: 1e-6)
+        t.step(compassDegrees: 0, strideMeters: 1)
+        XCTAssertEqual(t.step(compassDegrees: 0, strideMeters: 1), .turnedAtCorner(nodeId: "syn-n-x1"))
+        XCTAssertEqual(t.position.x, 20, accuracy: 1e-6)
+        XCTAssertLessThan(t.strideScale, 1)
+    }
+
+    func testOneSwayStepDoesNotTurn() throws {
+        var t = try XCTUnwrap(GraphTracker(graph: graph, startNodeId: "syn-n-s101", compass: north))
+        for _ in 0..<8 { t.step(compassDegrees: 90, strideMeters: 1) }    // (18,0), 2 m before x1
+        XCTAssertEqual(t.step(compassDegrees: 0, strideMeters: 1), .blocked)   // one odd reading
+        XCTAssertEqual(t.step(compassDegrees: 90, strideMeters: 1), .moved)    // back on course
+        XCTAssertEqual(t.position.x, 19, accuracy: 1e-6); XCTAssertEqual(t.position.y, 0, accuracy: 1e-6)
     }
 
     func testCompassBiasIsLearnedFromStraightWalking() throws {
