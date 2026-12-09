@@ -14,6 +14,7 @@
 		A10000000000000000000107 /* NavigationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000208 /* NavigationSession.swift */; };
 		A10000000000000000000108 /* NavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000209 /* NavigationView.swift */; };
 		A10000000000000000000109 /* SignScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000020A /* SignScanner.swift */; };
+		A1000000000000000000010B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000020C /* Assets.xcassets */; };
 		A1000000000000000000010A /* FloorMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000020B /* FloorMapView.swift */; };
 /* End PBXBuildFile section */
 
@@ -27,6 +28,7 @@
 		A10000000000000000000209 /* NavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationView.swift; sourceTree = "<group>"; };
 		A1000000000000000000020A /* SignScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignScanner.swift; sourceTree = "<group>"; };
 		A1000000000000000000020B /* FloorMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloorMapView.swift; sourceTree = "<group>"; };
+		A1000000000000000000020C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10000000000000000000299 /* TerpFinder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TerpFinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -77,6 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000201 /* TerpFinderApp.swift */,
+				A1000000000000000000020C /* Assets.xcassets */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -175,6 +178,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1000000000000000000010B /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -247,9 +251,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = TerpFinder;
-				INFOPLIST_KEY_NSCameraUsageDescription = "TerpFinder reads the room number sign next to you, on-device, to find where you're starting. Camera images are never stored or uploaded.";
-				INFOPLIST_KEY_NSMotionUsageDescription = "TerpFinder counts your steps and reads the compass on-device to guide you. Nothing is stored or uploaded.";
+				INFOPLIST_KEY_CFBundleDisplayName = "Room Radar";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Room Radar uses the camera on-device to read the room sign you start at and to track how far you've walked. Camera images are never stored or uploaded.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Room Radar uses motion and the barometer on-device to follow your route and notice when you change floors. Nothing is stored or uploaded.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -274,9 +279,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = TerpFinder;
-				INFOPLIST_KEY_NSCameraUsageDescription = "TerpFinder reads the room number sign next to you, on-device, to find where you're starting. Camera images are never stored or uploaded.";
-				INFOPLIST_KEY_NSMotionUsageDescription = "TerpFinder counts your steps and reads the compass on-device to guide you. Nothing is stored or uploaded.";
+				INFOPLIST_KEY_CFBundleDisplayName = "Room Radar";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Room Radar uses the camera on-device to read the room sign you start at and to track how far you've walked. Camera images are never stored or uploaded.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Room Radar uses motion and the barometer on-device to follow your route and notice when you change floors. Nothing is stored or uploaded.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

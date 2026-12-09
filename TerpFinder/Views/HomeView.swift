@@ -49,7 +49,7 @@ struct HomeView: View {
             }
             .padding()
             .background(Color(.systemBackground))
-            .navigationTitle("TerpFinder")
+            .navigationTitle("Room Radar")
             .onChange(of: buildingId) { _, _ in roomId = nil }
             .fullScreenCover(isPresented: $navigating) {
                 if let ds = selectedDataset, let room = selectedRoom {
