@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DRAFT dataset for Johnson-Whittle Hall, floor 1 (UMD bldg 435), generated from the floor plan.
+"""ARCHIVED (app now ships floor 6 only). DRAFT dataset for Johnson-Whittle Hall, floor 1 (UMD bldg 435), generated from the floor plan.
 
 Inputs read off the Residential Facilities "Small Scales - Reference Only" plan (rendered 2000 x 1545 px):
   * HALLWAYS: corridor centre-lines (the only hand-traced part).

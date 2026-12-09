@@ -34,21 +34,3 @@ final class NavigationTests: XCTestCase {
         XCTAssertLessThan(d.relativeBearing, -1.0)
     }
 }
-
-final class JohnsonWhittleDraftTests: XCTestCase {
-    func testDraftLoadsValidatesAndEveryRoomIsReachable() throws {
-        let jw = try XCTUnwrap(BuildingCatalog.bundled().first { $0.building.id == "jw" }, "draft missing or invalid")
-        XCTAssertNotNil(jw.notice)
-        let from = try XCTUnwrap(jw.publicRooms.first { $0.roomNumber == "1255" })
-        let route = try NavigationPlanner.route(in: jw, from: .node(from.doorwayNodeId), to: jw.room("jw-r-1139")!)
-        XCTAssertGreaterThan(route.distanceMeters, 50)
-        for room in jw.publicRooms {
-            XCTAssertNoThrow(try NavigationPlanner.route(in: jw, from: .node(from.doorwayNodeId), to: room), room.roomNumber)
-        }
-        // Every room's doorway can host the tracker (has a real hallway attached).
-        let graph = NavigationGraph(dataset: jw, floorId: from.floorId)
-        for room in jw.publicRooms {
-            XCTAssertNotNil(GraphTracker(graph: graph, startNodeId: room.doorwayNodeId, compass: CompassModel(northMapHeading: .pi / 2)), room.roomNumber)
-        }
-    }
-}

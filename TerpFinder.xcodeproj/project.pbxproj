@@ -13,6 +13,7 @@
 		A10000000000000000000106 /* SearchableSelectionCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000207 /* SearchableSelectionCard.swift */; };
 		A10000000000000000000107 /* NavigationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000208 /* NavigationSession.swift */; };
 		A10000000000000000000108 /* NavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000209 /* NavigationView.swift */; };
+		A10000000000000000000109 /* SignScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000020A /* SignScanner.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -23,6 +24,7 @@
 		A10000000000000000000207 /* SearchableSelectionCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchableSelectionCard.swift; sourceTree = "<group>"; };
 		A10000000000000000000208 /* NavigationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSession.swift; sourceTree = "<group>"; };
 		A10000000000000000000209 /* NavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationView.swift; sourceTree = "<group>"; };
+		A1000000000000000000020A /* SignScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignScanner.swift; sourceTree = "<group>"; };
 		A10000000000000000000299 /* TerpFinder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TerpFinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -43,6 +45,7 @@
 			children = (
 				A10000000000000000000208 /* NavigationSession.swift */,
 				A10000000000000000000209 /* NavigationView.swift */,
+				A1000000000000000000020A /* SignScanner.swift */,
 			);
 			path = Navigation;
 			sourceTree = "<group>";
@@ -184,6 +187,7 @@
 				A10000000000000000000106 /* SearchableSelectionCard.swift in Sources */,
 				A10000000000000000000107 /* NavigationSession.swift in Sources */,
 				A10000000000000000000108 /* NavigationView.swift in Sources */,
+				A10000000000000000000109 /* SignScanner.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -240,6 +244,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = TerpFinder;
+				INFOPLIST_KEY_NSCameraUsageDescription = "TerpFinder reads the room number sign next to you, on-device, to find where you're starting. Camera images are never stored or uploaded.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "TerpFinder counts your steps and reads the compass on-device to guide you. Nothing is stored or uploaded.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -266,6 +271,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = TerpFinder;
+				INFOPLIST_KEY_NSCameraUsageDescription = "TerpFinder reads the room number sign next to you, on-device, to find where you're starting. Camera images are never stored or uploaded.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "TerpFinder counts your steps and reads the compass on-device to guide you. Nothing is stored or uploaded.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

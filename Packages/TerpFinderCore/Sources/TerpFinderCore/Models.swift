@@ -96,6 +96,9 @@ public struct Room: Codable, Hashable, Sendable, Identifiable {
     public var displayName: String
     public var doorwayNodeId: EntityID
     public var isPublic: Bool
+    /// Map heading (degrees CCW from +X) you face when reading this room's door sign from the hallway.
+    /// Used to set the compass when the start sign is scanned. Optional.
+    public var signFacingDegrees: Double?
 }
 
 public enum PublicationStatus: String, Codable, Sendable {

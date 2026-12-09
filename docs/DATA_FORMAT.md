@@ -13,6 +13,9 @@ Top-level keys:
 - `rooms[]`
 - `notice` (optional warning shown in the UI)
 
+Rooms may carry `sign_facing_degrees` (optional): the map heading you face when reading the room's door sign
+from the hallway (hallway → room). Used to set the compass from the start scan.
+
 Floors may also carry `magnetic_north_map_heading_degrees` (optional): the map heading of magnetic north,
 degrees counter-clockwise from +X. When absent the app assumes a north-up plan (101°: 90° plus Maryland's
 ~11° west declination) and corrects the rest while the user walks.

@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""DRAFT dataset for Johnson-Whittle Hall, floor 6 (UMD bldg 435), generated from the floor plan.
+
+Source: Residential Facilities "Sixth Floor Plan, Small Scales - Reference Only" (15 Sept 2021), rendered with
+PDFKit at 3199 x 2472 px (page rotation applied, north up). The plan is N.T.S., so the scale comes from corridor
+lengths measured with the UMD Facilities floor-plan tool (6th floor):
+  west corridor 159.8 ft (used), west junction -> lounge 128.5 ft, lounge -> east junction 60.5 ft (checks: both
+  agree with the west-corridor scale to within ~1%).
+
+Hand-traced: hallway centre-lines (HALLS) and a point inside each room (ROOMS). Everything else is derived: each
+room's door node is its projection onto the nearest hallway, and the direction you face to read its door sign is
+from the hallway toward the room (snapped perpendicular to the hallway, or along it at a hallway end).
+
+Re-run after edits:  python3 tools/dataset-drafts/johnson_whittle_floor6.py
+"""
+import json, math, os
+
+MEASURED_WW_METERS = 159.8 * 0.3048   # west corridor ww_n -> wj
+MAX_ROOM_DISTANCE_M = 9.0
+
+# --- Hallway skeleton (plan px) --------------------------------------------------------------------
+P = {"ww_n": (962, 285), "wj": (962, 1325), "w_end": (870, 1325),
+     "lounge_w": (1585, 1325), "lounge_e": (1790, 1285), "ej": (2158, 1285), "s_end": (2158, 1960)}
+HALLS = [("ww_n", "wj"), ("w_end", "wj"), ("wj", "lounge_w"), ("lounge_w", "lounge_e"),
+         ("lounge_e", "ej"), ("ej", "s_end")]
+
+# --- Rooms: (number, name, point inside the room in plan px) -------------------------------------
+L, R = 865, 1045   # west-wing room columns (left/right of the corridor)
+ROOMS = [
+    ("6255", "Lounge", (962, 215)), ("6290", "Stairs", (900, 260)),
+    ("6253", "Single", (R, 330)), ("6251", "Single", (R, 395)), ("6250", "RA Room", (L, 395)),
+    ("6247", "Bathroom", (1005, 500)), ("6249", "Bathroom", (1080, 500)),
+    ("6246", "Double", (L, 515)),
+    ("6244", "Double", (L, 600)), ("6245", "Double", (R, 600)),
+    ("6242", "Double", (L, 680)), ("6243", "Double", (R, 680)),
+    ("6240", "Double", (L, 755)), ("6241", "Double", (R, 755)),
+    ("6238", "Double", (L, 835)), ("6239", "Double", (R, 835)),
+    ("6236", "Double", (L, 910)), ("6237", "Double", (R, 910)),
+    ("6234", "Double", (L, 985)), ("6235", "Double", (R, 985)),
+    ("6232", "Double", (L, 1065)), ("6233", "Double", (R, 1065)),
+    ("6230", "Double", (L, 1140)), ("6231", "Double", (R, 1140)),
+    ("6229", "Bathroom", (1010, 1185)),
+    ("6228", "Bathroom", (900, 1185)), ("6226", "Bathroom", (880, 1215)),
+    ("6224", "ADA Bathroom", (880, 1258)), ("6222", "ADA Bathroom", (870, 1290)),
+    ("6227", "Telecom", (1105, 1190)), ("6225", "CATV", (1115, 1230)),
+    ("6223", "Electrical", (1030, 1240)), ("6221", "ADA Bathroom", (1000, 1290)),
+    ("6220", "Study Room", (865, 1400)),
+    ("6213", "Double", (1180, 1240)), ("6211", "ADA Double", (1270, 1225)), ("6211A", "ADA Bathroom", (1300, 1280)),
+    ("6207", "Single", (1350, 1240)), ("6205", "Single", (1420, 1240)),
+    ("6203", "Single", (1490, 1240)), ("6201", "Single", (1555, 1240)),
+    ("6218", "Double", (960, 1410)), ("6216", "Double", (1040, 1410)), ("6214", "Double", (1120, 1410)),
+    ("6212", "Double", (1195, 1410)), ("6210", "Double", (1270, 1410)),
+    ("6208", "Single", (1350, 1410)), ("6206", "Single", (1420, 1410)),
+    ("6204", "Single", (1490, 1410)), ("6202", "Single", (1555, 1410)),
+    ("6101", "Floor Lounge", (1690, 1230)), ("6196", "Elevator", (1640, 1410)), ("6197", "Elevator", (1700, 1410)),
+    ("6101A", "Mech Closet", (1810, 1215)), ("6105", "Telecom", (1840, 1235)),
+    ("6109", "Double", (1910, 1235)), ("6111", "Double", (1985, 1235)), ("6113", "Double", (2060, 1235)),
+    ("6115", "RA Room", (2130, 1235)), ("6117", "Study Room", (2210, 1235)),
+    ("6108", "Laundry", (1880, 1400)), ("6110", "Trash & Recycling", (1975, 1420)), ("6122", "Housekeeping", (2020, 1450)),
+    ("6112", "Electrical", (2030, 1355)), ("6118", "ADA Bathroom", (2060, 1420)),
+    ("6119", "Bathroom", (2225, 1360)), ("6121", "Bathroom", (2240, 1390)),
+    ("6123", "Bathroom", (2240, 1460)), ("6125", "Bathroom", (2225, 1480)), ("6124", "ADA Bathroom", (2130, 1500)),
+    ("6126", "Double", (2050, 1550)), ("6127", "Double", (2245, 1550)),
+    ("6128", "Double", (2050, 1625)), ("6129", "Double", (2245, 1625)),
+    ("6130", "Double", (2050, 1700)), ("6131", "Double", (2245, 1700)),
+    ("6132", "Single", (2050, 1775)), ("6133", "Single", (2245, 1775)),
+    ("6134", "Single", (2050, 1845)), ("6135", "Single", (2245, 1845)),
+    ("6190", "Stairs", (2070, 1905)), ("6137", "Single", (2245, 1920)),
+    ("6139", "Lounge", (2185, 2030)),
+]
+
+def main():
+    ww = math.dist(P["ww_n"], P["wj"])
+    mpp = MEASURED_WW_METERS / ww
+    ox, oy = 800.0, 2100.0
+    to_m = lambda p: ((p[0] - ox) * mpp, (oy - p[1]) * mpp)
+    pos = {k: to_m(v) for k, v in P.items()}
+    types = {k: "corner" for k in P}
+    types.update({"wj": "intersection", "ej": "intersection", "lounge_w": "corner", "lounge_e": "corner"})
+
+    on_edge = {i: [] for i in range(len(HALLS))}
+    rooms = []
+    for num, name, label_px in ROOMS:
+        Lm = to_m(label_px)
+        best = None
+        for i, (a, b) in enumerate(HALLS):
+            A, B = pos[a], pos[b]
+            ab = (B[0] - A[0], B[1] - A[1]); l2 = ab[0] ** 2 + ab[1] ** 2
+            t = max(0.0, min(1.0, ((Lm[0] - A[0]) * ab[0] + (Lm[1] - A[1]) * ab[1]) / l2))
+            Q = (A[0] + ab[0] * t, A[1] + ab[1] * t)
+            d = math.dist(Lm, Q)
+            if best is None or d < best[0] - 1e-9: best = (d, i, t, Q)
+        d, i, t, Q = best
+        if d > MAX_ROOM_DISTANCE_M: print("skip (far from hallways):", num); continue
+        a, b = HALLS[i]
+        if t <= 1e-6 or t >= 1 - 1e-6:
+            nid = a if t <= 1e-6 else b
+        else:
+            nid = f"door-{num}"; pos[nid] = Q; types[nid] = "doorway"; on_edge[i].append((t, nid))
+        # Direction faced when reading the door sign: hallway -> room, snapped perpendicular (or along at ends).
+        raw = math.atan2(Lm[1] - pos[nid][1], Lm[0] - pos[nid][0])
+        hall = math.atan2(pos[b][1] - pos[a][1], pos[b][0] - pos[a][0])
+        cands = [hall + math.pi / 2, hall - math.pi / 2] + ([hall, hall + math.pi] if nid in (a, b) else [])
+        facing = min(cands, key=lambda c: abs(math.remainder(raw - c, 2 * math.pi)))
+        rooms.append((num, name, nid, math.degrees(math.remainder(facing, 2 * math.pi))))
+
+    edges = []
+    for i, (a, b) in enumerate(HALLS):
+        chain = [a] + [n for _, n in sorted(on_edge[i])] + [b]
+        edges += [(chain[k], chain[k + 1]) for k in range(len(chain) - 1)]   # keep zero-length links
+
+    F = "jw-floor-6"
+    r3 = lambda v: round(v, 3)
+    ds = {
+      "schema_version": 1, "is_synthetic": False,
+      "notice": "DRAFT from the Residential Facilities 6th floor plan; scale from measured corridors.",
+      "release": {"id": "jw6-draft-1", "building_id": "jw", "version": 4, "manifest_path": "local/jw/4/manifest.json",
+                  "checksum": None, "publication_status": "draft", "created_at": "2026-12-08T00:00:00Z", "published_at": None},
+      "building": {"id": "jw", "campus_code": "435", "name": "Johnson-Whittle Hall"},
+      "floors": [{"id": F, "building_id": "jw", "floor_number": 6, "display_name": "Sixth Floor",
+                  "floor_plan_path": "local/jw_floor6.png", "image_width_px": 3199, "image_height_px": 2472,
+                  "meters_per_pixel": round(mpp, 6), "origin_x_px": ox, "origin_y_px": oy}],
+      "nodes": [{"id": f"jw6-n-{k}", "floor_id": F, "x_meters": r3(v[0]), "y_meters": r3(v[1]), "node_type": types[k]}
+                for k, v in pos.items()],
+      "edges": [{"id": f"jw6-e-{a}-{b}", "from_node_id": f"jw6-n-{a}", "to_node_id": f"jw6-n-{b}",
+                 "weight_meters": r3(max(math.dist(pos[a], pos[b]), 0.01) + 0.001), "edge_type": "hallway",
+                 "bidirectional": True, "accessibility_status": "unknown", "is_active": True} for a, b in edges],
+      "rooms": [{"id": f"jw6-r-{n}", "floor_id": F, "room_number": n, "display_name": name,
+                 "doorway_node_id": f"jw6-n-{nid}", "is_public": True, "sign_facing_degrees": round(fd, 1)}
+                for n, name, nid, fd in rooms]}
+    res = os.path.join(os.path.dirname(__file__), "../../Packages/TerpFinderCore/Sources/TerpFinderCore/Resources")
+    json.dump(ds, open(os.path.join(res, "johnson_whittle_floor6.json"), "w"), indent=2)
+    seg = lambda a, b: math.dist(P[a], P[b]) * mpp / 0.3048
+    print(f"{len(rooms)} rooms, {len(pos)} nodes, {len(edges)} edges, mpp={mpp:.4f}")
+    print(f"check vs measured: wj->lounge_e {seg('wj','lounge_w') + seg('lounge_w','lounge_e'):.1f} ft (128.5), "
+          f"lounge_e->ej {seg('lounge_e','ej'):.1f} ft (60.5)")
+
+if __name__ == "__main__":
+    main()
